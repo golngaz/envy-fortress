@@ -29,7 +29,7 @@ Tant qu'on n'est **pas** en combat, croiser une ombre dans les haies se joue com
 
 ## Saisissement
 
-| DD 1D4 | Attaque                              |                          |
+| 1D4 | Attaque                              |                          |
 | -------- | ------------------------------------ | ------------------------ |
 | 2+       | dégât du dé                          |                          |
 | 4+       | dégât du dé - 1                      | +1 [[Bruts\|Dégât brut]] |

@@ -26,15 +26,18 @@
   async function boot() {
     window.DB = window.DB || {};
     try {
-      const [sorts, armes] = await Promise.all([
+      const [sorts, armes, cartesMonstres] = await Promise.all([
         loadJSON("data/sorts.json"),
-        loadJSON("data/armes.json")
+        loadJSON("data/armes.json"),
+        loadJSON("data/cartes-monstres.json")
       ]);
       window.DB.sorts = sorts;
       window.DB.armes = armes;
+      window.DB.cartesMonstres = cartesMonstres;
     } catch (e) {
       window.DB.sorts = window.DB.sorts || [];
       window.DB.armes = window.DB.armes || [];
+      window.DB.cartesMonstres = window.DB.cartesMonstres || [];
       banner("⚠️ Impossible de charger <b>data/sorts.json</b> (" + e.message + ").<br>" +
         "Le simulateur doit être <b>servi</b> et non ouvert en <code>file://</code> :<br>" +
         "<code>docker compose up serve</code> (ou <code>node server.js</code>) puis ouvrez " +

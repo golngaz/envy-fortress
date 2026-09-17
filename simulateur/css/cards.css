@@ -89,6 +89,15 @@
 .carte-table th{background:color-mix(in srgb,var(--c) 24%,transparent);text-align:left;padding:3px 5px;color:#fff;
   border-bottom:1px solid color-mix(in srgb,var(--c) 48%,transparent)}
 .carte-table td{border-top:1px solid #ffffff14;padding:3px 5px;vertical-align:top;color:#d8d4f0}
+/* titre d'état au-dessus d'une table (une table = un jet dans un seul contexte) */
+.carte-table-titre{margin-top:8px;font-size:10px;font-weight:700;letter-spacing:.6px;
+  text-transform:uppercase;color:color-mix(in srgb,var(--c) 70%,#fff)}
+.carte-table-titre:first-child{margin-top:0}
+/* effets écrits en HTML libre : on garde le même rendu que les tables générées */
+.carte-html{display:block}
+.carte-html > :first-child{margin-top:0}
+.carte-html p{margin:4px 0;font-size:11px;color:#d8d4f0}
+.carte-html ul,.carte-html ol{margin:4px 0;padding-left:16px;font-size:11px;color:#d8d4f0}
 
 /* ----- accent par type (rouge/vert/jaune/bleu/violet/cyan/or) ----- */
 .type-border-attaque{--c:#e2533b} .type-border-defense{--c:#3d8bff}
@@ -101,12 +110,15 @@
 .type-border-shell .carte-nom{text-shadow:-1.4px 0 #2ff3e0cc,1.4px 0 #39c5c0aa}
 .type-border-shell .carte-art-glyph{font-family:"Consolas",ui-monospace,monospace;font-size:52px}
 
-/* ----- bouton supprimer (galerie) ----- */
-.carte-del{position:absolute;top:8px;left:10px;z-index:6;border:none;cursor:pointer;
-  width:27px;height:27px;border-radius:8px;background:#000a;color:#ff9a9a;font-size:13px;
+/* ----- actions de la galerie : ✏️ éditer · 🗑 supprimer ----- */
+.carte-del,.carte-edit{position:absolute;top:8px;z-index:6;border:none;cursor:pointer;
+  width:27px;height:27px;border-radius:8px;background:#000a;font-size:13px;
   line-height:1;opacity:0;transition:opacity .15s}
-.carte:hover .carte-del{opacity:1}
+.carte-del{left:10px;color:#ff9a9a}
+.carte-edit{left:42px;color:#cdbcff}
+.carte:hover .carte-del,.carte:hover .carte-edit{opacity:1}
 .carte-del:hover{background:var(--danger);color:#fff}
+.carte-edit:hover{background:var(--accent2);color:#fff}
 
 /* ----- hover ----- */
 .carte:hover .carte-inner{box-shadow:0 14px 40px #000a}
@@ -140,10 +152,11 @@
   .carte-face::before{border-top-color:#666;box-shadow:none}
   .carte-art{height:120px}
   .carte-art::before,.carte-art::after,.carte-nom{animation:none!important}
-  .carte-del{display:none!important}
+  .carte-del,.carte-edit{display:none!important}
   .carte-verso{transform:none;display:block}
   .carte-nom{color:#000;text-shadow:none!important}
   .carte-desc,.carte-flavor{color:#222}
   .carte-type,.carte-coin,.carte-note,.carte-flip-hint{color:#333!important;background:none!important}
   .carte-table th{color:#000!important}.carte-table td{color:#111!important}
+  .carte-table-titre{color:#000!important}
 }

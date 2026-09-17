@@ -30,5 +30,7 @@ Les joueurs peuvent lui poser des questions, elle n'en saura pas beaucoup plus q
 > **Tu sais où on est ?** — « Pas plus que vous. Peut-être moins. »
 > **Si on la brusque** — *(elle se recroqueville)* « Je vous ai rien fait, moi… »
 
-* Si les joueurs veulent vraiment savoir si elle ment, ils pourront faire un [[Jet d'observation (INT)]].
 * S'ils décident de l'attaquer, on ne lance pas le combat, elle ne pourra pas se défendre et mourra sur place.
+
+Si elle meurt ou qu'elle est laissé sur place : On ne la verra pas de suite mais elle est une [[Les incarnés|incarnée]]. Elle retrouvera donc les PJ au prochain fragment, morte tuée par un danger que les PJ auraient croisé ou non. 
+Si elle a été tuée ou vexé par la suite. Elle pourra en vouloir aux PJ mais continuera a vouloir les suivre par peur des dangers.

@@ -3,6 +3,9 @@ Si le total de l'attaque est **inférieur ou égal à 0**, on considère qu'il n
 
 Le jeton **perd 1 tour** après chaque **utilisation** (à 0, il **expire**).
 
-| DD 1D4 | Effet                                      |
+> [!warning] 
+> L'affaiblissement s'applique uniquement aux **dégâts** et **non au tableau de valeurs** et les effets en découlant.
+
+| 1D4 | Effet                                      |
 | --- | ------------------------------------------ |
 | 1+  | Soustrait la valeur du dé avant d'attaquer |

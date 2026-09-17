@@ -42,12 +42,42 @@ Le joueur peut aussi utiliser son sort de [[Shell Control]] s'il consomme les 10
 
 Le joueur peut utiliser un des 6 sorts équipés afin d'attaquer un ennemi préalablement désigné par le joueur. Le joueur **dépense le coût en PA** du sort à utiliser (ou autres conditions).
 Il est nécessaire de regarder les conditions éventuelles du sort, chaque sort est unique.
-Généralement il est nécessaire de lancer un dé, le dé à prendre est précisé dans la première colonne de la table, en en-tête, sous la forme **`DD 1D20(+INT)`** : on lance un dé 20 et on y ajoute le modificateur de `INT`. Le modificateur est facultatif (`DD 1D10` = 1D10 sans modificateur), et plusieurs dés peuvent être demandés (`DD 1D6+1D4(+CTRL)` = on lance 1D6 **et** 1D4, on additionne, puis on ajoute `+CTRL`). Puis l'on regarde dans chaque ligne les effets à appliquer selon le résultat obtenu : sur `4+` on applique l'effet de la ligne si le total atteint 4 ou plus.
+Généralement il est nécessaire de lancer un dé, le dé à prendre est précisé dans la première colonne de la table, en en-tête, sous la forme **`1D20(+INT)`** : on lance un dé 20 et on y ajoute le modificateur de `INT`. Le modificateur est facultatif (`1D10` = 1D10 sans modificateur), et plusieurs dés peuvent être demandés (`1D6+1D4(+CTRL)` = on lance 1D6 **et** 1D4, on additionne, puis on ajoute `+CTRL`). Puis l'on regarde dans chaque ligne les effets à appliquer selon le résultat obtenu : sur `4+` on applique l'effet de la ligne si le total atteint 4 ou plus.
 Lorsqu'un effet est présent sous un autre effet, dans la même colonne. On ignore alors les autres lignes. (généralement, un sort cumule des effets en + ou fait grossir les "conséquences").
+
+> [!tip] Une table = **un seul jet, dans un seul contexte**
+> Les lignes d'une table sont des **paliers de dé** : on les lit de haut en bas et chaque ligne **remplace** la précédente. Une **condition d'état** — vraie ou fausse **avant** le jet, et qui change toute la résolution (porter une armure, être sous un jeton, une phase de combat) — n'est donc **jamais une ligne de table**. On écrit **une table par état**, chacune sous un titre qui **nomme l'état** :
+>
+> **Avec l'armure spirituelle**
+>
+> | 1D10 | Effet                  |
+> | ------- | ---------------------- |
+> | 1+      | Bloque tous les dégâts |
+>
+> **Sans l'armure**
+>
+> | 1D10 | Effet    |
+> | ------- | -------- |
+> | 10+     | Bloque 5 |
+>
+> Ainsi aucune ligne ne semble « remplacer » l'autre : ce sont deux résolutions **exclusives**, on choisit d'abord la table, puis on lance.
+>
+> À ne pas confondre avec une **condition de ligne**, qui n'affine **qu'un seul palier** sans toucher au reste (« *si la cible a fait 10 ou moins au tour précédent* ») : celle-là **reste dans la table**, en colonne `Condition`.
 
 Si le résultat d'un sort est négatif ou "ne fait rien". Le cout en PA aura quand même été dépensé et ne peut être remboursé.
 
 Les modificateurs de sorts doivent **toujours** s'appliquer (même en négatif !).
+
+> [!warning] Coût conditionnel : tenter le sort est un **pari**
+> Certains sorts ont un **coût variable**. Il peut être réduit ou annulé :
+> - par le **résultat du jet** — **Ordonner** : 3 PA, 2 PA sur `10+`, gratuit sur `20` ;
+> - par une **condition connue d'avance** — **Décharge opportuniste** : 2 PA, ou 0 PA si le lanceur a au moins 6 PA (aucun doute au moment d'annoncer).
+>
+> Le pari ne concerne que le **premier cas** : on **peut annoncer** un tel sort sans avoir de quoi payer son **coût plein**, en misant sur le dé.
+> - **Le jet accorde la réduction** et le joueur peut payer → le sort part, il **perd** le coût réduit en PA.
+> - **Le jet ne l'accorde pas** et le joueur **n'a pas assez de PA** → **le sort échoue à se lancer** : aucun effet, **aucune ligne** du tableau ne s'applique, même celles qu'il aurait atteintes, et la cible **ne résout aucune défense** (rien ne l'a visée). Il ne **perd aucun PA** — on ne paie pas ce qu'on n'a pas — mais son **action est consommée** : son tour d'action s'arrête là. Son [[#Action bonus]], si elle est encore disponible, reste jouable.
+>
+> À ne pas confondre avec un sort **qu'on peut payer** : celui-là part toujours, et un résultat inutile ne « rate » pas le lancement — les PA restent dépensés (voir juste au-dessus).
 
 > [!info] Un jet de combat n'est pas un [[Jet de sauvegarde|JdS]]
 > Les jets de **sorts, d'attaques et de défense** faits pendant un combat sont une **mécanique propre au combat**, pas des jets de sauvegarde : ils gardent leur modificateur **même négatif**, et le total peut donc tomber **à 0 ou en dessous** (le sort ne fait alors rien, et les PA restent dépensés). La règle du **plancher à 0** ne concerne que les **JdS**, qui restent dus quand un sort en demande un.
@@ -77,11 +107,26 @@ Passe son tour au joueur et gagne 2 PA.
 Après une attaque ou un sort, l'ennemi utilise sa compétence de défense s'il en a une et la résout selon le tableau (l'ennemi pourra alors contre attaquer, renvoyer une partie des dégâts, attaquer à chaque dégâts reçus, ou simplement **réduire** tout ou parti des dégâts qu'il allait recevoir).
 L'ennemi utilise forcément sa défense en [[Mode normal]] et le MJ peut décider de ne pas l'utiliser en [[Mode difficile]]. Un ennemi (comme les PJ) est toujours obligé de lancer les Jets de sauvegardes.
 
+> [!important] Ce qui déclenche une défense, c'est **la cible** — pas les dégâts
+> - **Tout sort ou attaque qui vise un ennemi déclenche sa défense**, même s'il ne lui inflige **aucun dégât** : poser une altération, imposer un [[Jet de sauvegarde|JdS]], le repousser… La cible résout sa table de défense normalement, et cette table **peut riposter** (infliger des dégâts, poser une altération, contre-attaquer). Un sort « inoffensif » n'est donc **jamais sans risque** : le sort **Affaiblissement**, qui ne fait que poser un jeton, expose son lanceur à toute la défense adverse.
+> - **Une attaque ou un sort qui rate déclenche quand même la défense** : jet insuffisant, échec critique, résultat qui « ne fait rien » — la cible visée **résout sa défense normalement**, et cette défense peut **riposter**. C'est le fait d'**être visé** qui l'ouvre, jamais le résultat du jet. Rater son attaque n'est donc pas neutre : on s'expose à la contre-attaque sans avoir rien infligé.
+> - **Un sort qui ne vise aucun ennemi ne déclenche rien** : soin, renfort, sort lancé sur soi-même ou sur un allié. Ce sont les sorts marqués `type: soin` et `type: utilitaire` en tête de leur carte.
+> - **Un sort de zone (AOE) ne déclenche jamais de défense** — ni chez les ennemis, ni chez les alliés pris dedans (voir l'encadré plus bas). Les **JdS** du sort, eux, restent dus.
+> - Un sort qui peut viser **n'importe qui** (`cible: au choix`) suit la même règle : la défense se déclenche **si et seulement si** la cible désignée est un ennemi.
+>
+> **Seule exception** : un sort qui **n'a pas pu être lancé** (coût conditionnel raté, faute de PA — voir plus haut) ne déclenche rien, puisqu'il n'a **jamais visé** personne. Un sort **lancé mais raté**, lui, déclenche bien la défense.
+>
+> **Comment le lire sur une carte de sort** : l'attribut `cible` en tête de page tranche —
+> `ennemi` → défense déclenchée · `ennemis` (zone) → aucune défense · `allié` / `alliés` /
+> `soi` / `aucune` → aucune défense · `au choix` → selon la cible désignée.
+
 #### Défense
 
 Le joueur possède aussi une unique compétence de défense qu'il aura équipé au préalable. Le joueur **peut** résoudre sa compétence de défense, comme les ennemis, et contrer,  renvoyer, réduire etc. en réaction à une attaque (ennemi comme allié).
 Généralement, il lance un dé selon le DD affiché et applique les effets annoncés dans le tableau.
 En cas de doute, les sorts de défense fonctionnent de la même manière que les sorts normaux, au détail près qu'ils ne coûtent *généralement* pas de PA.
+
+La règle est **symétrique** à celle des ennemis : **tout ce qui vise le joueur** lui ouvre sa défense, y compris un sort qui ne lui inflige **aucun dégât** (altération, JdS, repoussement). À l'inverse, un sort qui **ne le cible pas** ne lui ouvre rien.
 
 > [!warning] Sorts de zone (AOE) → aucune défense
 > Un **sort de zone** (AOE), qui frappe **plusieurs cibles** à la fois, **ne provoque pas de tour de défense** : aucune cible ne peut résoudre sa **compétence de défense** en réaction (ni un ennemi, ni un PJ pris dans la zone). En revanche, les **Jets de sauvegarde** éventuels du sort **restent dus** — ils font partie du sort lui-même. Terme défini dans le [[Glossaire]].
@@ -90,13 +135,14 @@ En cas de doute, les sorts de défense fonctionnent de la même manière que les
 
 Dépend de la défense du personnage, en général il est possible de diviser/bloquer un certains nombre de dégâts selon les différentes conditions et DD annoncés.
 
-Les arrondis se feront toujours supérieur
+voir [[Arrondis]]
+
 chaque ligne remplace la précédente sur **la même colonne**. Si la case est vide, elle **applique** la ligne précédente sur la même colonne
 
 > [!example]
 > 
 > 
-> | DD 1D20 | Effet              | Effet 2      | Effet 3     |
+> | 1D20 | Effet              | Effet 2      | Effet 3     |
 > |-----------|--------------------|---------------------------|-------------|
 > | 5+        | Bloque le nombre   |                           |             |
 > | 8+        | Bloque le nombre   | 1 Brûlure à l'attaquant   |             |
@@ -112,10 +158,12 @@ chaque ligne remplace la précédente sur **la même colonne**. Si la case est v
 
 1. L'ennemi attaque un joueur aléatoirement en [[Mode normal]]. C'est le MJ qui choisie la meilleure décision d'après lui en [[Mode difficile]].
 2. L'ennemi lance un dé pour déterminer une attaque s'il en a plusieurs (attaque avec son arme ou sort, le choix est précisé sur la fiche du monstre). S'il n'en a qu'une, il l'utilise à chaque tour.
-	* Si le joueur est touché, il applique les altérations d'état **s'il y en a** en posant le jeton correspondant sur la **piste de durée** de sa fiche de personnage, sur la colonne correspondant au **nombre de tours** à appliquer (ou sur **Permanent (P)** si le jeton ne se décompte pas). (Certaines altérations nécessiteront des jets de dés).
-	* Si le joueur n'est pas touché car il a bloqué/esquivé/réduit 100% des dégâts, les altérations ne s'appliquent généralement pas, sauf si précisé. Dans le cas des attaques bloqués, cela dépends des types d'[[Altérations.base|Altérations]].
 
-3. Si le joueur ciblé est attaqué par une attaque ou un sort, il **peut** maintenant utiliser son sort spécial de défense. Certains sorts possèdent des [[Jet de sauvegarde|Jets de sauvegardes]] à réussir afin d'éviter un sort, le joueur **peut** annuler l'effet d'un sort s'il réussi son jet.
+3. Le joueur ciblé **peut** alors utiliser son sort spécial de défense — **même si l'attaque a raté** : c'est le fait d'être visé qui ouvre la défense, pas le résultat du jet adverse. Certains sorts possèdent des [[Jet de sauvegarde|Jets de sauvegardes]] à réussir afin d'éviter un sort, le joueur **peut** annuler l'effet d'un sort s'il réussi son jet. C'est **cette étape qui détermine** si l'attaque touche.
+
+4. On applique enfin le résultat :
+	* Si le joueur est touché, il applique les altérations d'état **s'il y en a** en posant le jeton correspondant sur la **piste de durée** de sa fiche de personnage, sur la colonne correspondant au **nombre de tours** à appliquer (ou sur **Permanent (P)** si le jeton ne se décompte pas). (Certaines altérations nécessiteront des jets de dés).
+	* Si le joueur n'est pas touché — l'attaque a raté, ou il a bloqué/esquivé/réduit 100% des dégâts — les altérations ne s'appliquent généralement pas, sauf si précisé. Dans le cas des attaques bloqués, cela dépends des types d'[[Altérations.base|Altérations]].
 
 # Entrée/Sortie d'un joueur
 

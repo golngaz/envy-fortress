@@ -8,7 +8,7 @@ Par défaut, on **ne quitte pas** un combat librement (cf. [[Combat]], section �
 
 Il faut au moins l'un de ces leviers, validé par le MJ :
 
-- **Quelqu'un ne veut pas / ne veut plus se battre** : reddition, supplication, désengagement mutuel, un camp qui renonce. *(Ex. : [[L'architecte|Génos]] qui **supplie** au lieu de combattre — voir [[campagne/combats/étage 1/Génos (combat)|son combat]].)*
+- **Quelqu'un ne veut pas / ne veut plus se battre** : reddition, supplication, désengagement mutuel, un camp qui renonce. *(Ex. : [[L'architecte (Génos)|Génos]] qui **supplie** au lieu de combattre — voir [[campagne/combats/étage 1/Génos (combat)|son combat]].)*
 - **Les conditions sont réunies** : une voie de fuite existe, l'objectif du combat est atteint, l'ennemi est neutralisé ou n'a plus d'intérêt à se battre, distance suffisante sur la [[Système de Vitesse (Roue d’Initiative)|Roue d'initiative]]…
 - **Le MJ le décide** : le combat n'a plus de sens, la scène doit basculer en [[Phases de progression|progression]].
 

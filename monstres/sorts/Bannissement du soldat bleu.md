@@ -1,6 +1,8 @@
 ---
 PA: "1"
 joueur: visible
+type: attaque
+cible: ennemi
 ---
 **JdS (DD12)(+INT)** ^d136ef
 

@@ -1,0 +1,1 @@
+Sauf indications contraire, les arrondis se feront toujours supérieur.

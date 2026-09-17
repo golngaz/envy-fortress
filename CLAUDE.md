@@ -41,10 +41,10 @@ Dossiers de premier niveau (chacun est une catégorie de wiki) :
   (liste des pages « flatifiées » en un manuel imprimable). Aussi `Glossaire.md` (réf. des
   termes), `traits/` (les 6 stats), `jets/` (jets de dés par stat), `mécaniques/`, `dégats/`.
 - `classes/` — classes jouables (Mage, Chevalier, Scélérat, Architecte, Dueliste).
-- `Sorts/Niveau N/` — sorts rangés par niveau, avec sous-dossiers thématiques
-  (`soin/`, `sorts passifs/`, `Shell control/`).
+- `cartes/sorts/Niveau N/` — sorts rangés par niveau, avec sous-dossiers thématiques
+  (`soin/`, `défense/`, `sorts passifs/`, `Shell control/`).
 - `Altérations/` — jetons d'état / statuts (`Jeton …`).
-- `items/armes/{départ,loot,drop}/` — armes selon leur provenance.
+- `cartes/armes/{départ,loot,drop}/` — armes selon leur provenance.
 - `monstres/` — bestiaire (+ `monstres/sorts/` pour leurs capacités).
 - `campagne/` — contenu de la campagne en cours : `scenarios/`, `combats/` (par
   étage/lieu), `personnages/` (PJ et PNJ).
@@ -94,7 +94,13 @@ et monstres les portent dans le frontmatter YAML. Le **modificateur** d'une stat
 **Frontmatter YAML** — porteur de données structurées, pas que décoratif :
 - `joueur: visible` marque une note consultable par les joueurs (sinon réservée au MJ).
 - Classes/monstres : `CON/CTRL/FOR/INT/VIT/VOL` + `level`.
-- Sorts : `PA` (coût en Points d'Action).
+- Sorts : `PA` (coût en Points d'Action), `type` (`attaque` · `soin` · `utilitaire` ·
+  `défense` · `passif` · `shell` — même vocabulaire que le champ `type` de
+  `simulateur/data/sorts.json`) et `cible` (`ennemi` · `ennemis` = **zone/AOE** ·
+  `allié` · `alliés` · `soi` · `au choix`). **C'est `cible` qui décide de la défense
+  adverse** : `ennemi` → l'ennemi résout sa défense **même si le sort ne fait aucun
+  dégât** ; `ennemis` (AOE) et toutes les autres valeurs → **aucune défense** ;
+  `au choix` → selon la cible désignée au moment du lancer. Cf. `gameplay/Combat.md`.
 - Altérations : `Négatif` (bool), `max` (nb de jetons cumulables).
 - Combats : `difficulty`.
 
@@ -104,8 +110,19 @@ sorts, jetons, items et personnages, et les embeds `![[Nom]]` pour inclure une n
 quand tu renommes ou crées des notes.
 
 **Mise en forme** — callouts Obsidian (`> [!tip]`, `> [!abstract]`, `> [!info]`,
-`> [!danger]`) pour passifs et encadrés ; tableaux de résolution avec une colonne
-`DD 1D10` (Degré de Difficulté) listant les effets par palier (`4+`, `8`, `10+`…).
+`> [!danger]`) pour passifs et encadrés ; tableaux de résolution dont la **première
+colonne porte le dé seul** (`1D10`, `1D6+1D4(+CTRL)`) et liste les effets par palier
+(`4+`, `8`, `10+`…).
+
+**Une table = un seul jet, dans un seul contexte** — les lignes d'une table sont des
+**paliers de dé** (chaque ligne remplace la précédente). Une **condition d'état**,
+vraie ou fausse **avant** le jet et qui change toute la résolution (armure portée,
+phase de combat, jeton subi), n'est **jamais une ligne** : on écrit **une table par
+état**, sous un titre `###` qui **nomme l'état** (cf. `monstres/Le Soldat Bleu.md`,
+« Avec l'armure spirituelle » / « Sans l'armure »). Une **condition de ligne**, qui
+n'affine qu'un seul palier, reste **dans** la table en colonne `Condition`. Côté
+simulateur, cela se traduit par `tables: [{ titre, entetes, lignes }, …]` au lieu de
+`table` (attaques, défenses, sorts et armes ; `table` reste accepté).
 
 **Fichiers `.base`** — bases de données Obsidian (vues tabulaires), pas du markdown.
 
@@ -123,8 +140,10 @@ Sauvegarde · `DD` Degré de Difficulté · **Altération** = état symbolisé p
   1 jeton** = en enlever un d'une pile (cumul). Piste : **P + 1→7 tours**, et un tour
   est un tour **du porteur** (un rapide décompte deux fois par tour global).
 - **PV** : on en **perd** / on en **gagne** (jamais « descendent », « récupèrent »).
-- **Tables de combat** : en-tête `DD 1D6+1D4(+CTRL)` — dé(s) puis modificateur
-  facultatif entre parenthèses.
+- **Tables de combat** : en-tête `1D6+1D4(+CTRL)` — **le(s) dé(s) seul(s)**, puis le
+  modificateur facultatif entre parenthèses. **Jamais de sigle `DD` en tête de
+  colonne** : toute table de combat en est une, l'info était parasite. Le sigle `DD`
+  ne s'écrit plus que pour un **seuil** de JdS (`(DD8)`).
 - **Jets de sauvegarde** : `JdS 1D10(DD4)(+CON)` — dé facultatif (**1D20** par
   défaut), DD facultatif (**DD10** par défaut), puis le modificateur. Les jets de
   combat (sorts/attaques/défense) **ne sont pas des JdS**.
@@ -198,9 +217,11 @@ simulateur/
 ├─ data/
 │  ├─ jetons.js          jetons/altérations (.js commenté : logo, couleur, max…)
 │  ├─ classes.js         5 classes + stats de base + passifs (.js commenté)
-│  ├─ monstres.js        bestiaire (.js commenté : stats + passif + attaques + défense)
-│  ├─ sorts.json         sorts (JSON pur ; champ `image` = nom de fichier seul)
-│  └─ armes.json         armes (JSON pur ; champ `image` = nom de fichier seul)
+│  ├─ monstres.js        bestiaire (.js commenté : stats + passif + IDS de cartes)
+│  ├─ combats.js         combats pré-enregistrés (.js commenté : PJ + monstres prêts à charger)
+│  ├─ sorts.json         CARTES JOUEURS — sorts (JSON ; `image` = nom de fichier seul)
+│  ├─ armes.json         CARTES JOUEURS — armes (JSON)
+│  └─ cartes-monstres.json  CARTES MONSTRES — attaques et défenses de PNJ (JSON)
 ├─ js/
 │  ├─ rules.js           calculs de stats dérivées (cf. persos.base)
 │  ├─ wheel.js           MOTEUR roue d'initiative (pur, testable, typé JSDoc ; positions absolues + ligne de flèche `arrowLine`)
@@ -209,20 +230,37 @@ simulateur/
 │  ├─ cardbuilder.js     éditeur de cartes manuel + export JSON (onglet Éditeur)
 │  ├─ app.js             UI (combat, modale d'ajout, roue, cartes) — expose window.App
 │  ├─ outils.js          onglet Outils : menu latéral + calculateur de jets de dés
-│  └─ boot.js            charge sorts.json/armes.json (fetch) puis App.init()
+│  └─ boot.js            charge sorts/armes/cartes-monstres (fetch) puis App.init()
 └─ tests/
    ├─ harness.js         harnais de test minimal (Node + navigateur)
    ├─ wheel.test.js      suites de tests de la roue (fonctions `suite*`)
+   ├─ combats.test.js    intégrité des données (combats, cartes, monstres)
    ├─ run.js             runner Node (`npm test`)
    └─ index.html         page de tests dédiée (servie à /tests/)
 ```
 
-- **`data/sorts.json` & `data/armes.json`** : JSON pur, chargés par `fetch` dans
-  `boot.js`. Format identique à la sortie de l'onglet **Éditeur** → coller un objet
-  exporté dans le tableau JSON suffit à ajouter une carte.
+- **Deux familles de cartes, deux catalogues** : `data/sorts.json` + `data/armes.json`
+  (**cartes joueurs** : ce qu'un PJ équipe) et `data/cartes-monstres.json` (**cartes
+  monstres** : attaques et défenses de PNJ). JSON pur, chargés par `fetch` dans
+  `boot.js`, tous éditables depuis l'onglet **Éditeur** (qui les réécrit via le serveur).
+- **Effets d'une carte = champ `html`** : le verso s'écrit en **HTML libre**, ce qui
+  permet **plusieurs tableaux sur une même carte** (une table par condition d'état,
+  cf. `gameplay/Combat.md`). Classe à utiliser : `carte-table`, et
+  `<div class="carte-table-titre">…</div>` pour nommer l'état. Les anciens champs
+  `table` / `tables` restent **lus** (rétrocompatibilité) mais ne sont plus produits.
+- **Un monstre ne décrit plus ses effets** : `data/monstres.js` ne porte que des **ids
+  de cartes** — `attaques: ["id", …]` (plusieurs) et `defense: "id"` (**une seule**,
+  comme un PJ). Modifier une carte se répercute sur tous les monstres qui la portent.
+  Créer un monstre se fait donc **en deux temps** : d'abord ses cartes dans l'Éditeur,
+  ensuite le monstre qui les référence.
 - **`jetons.js`, `classes.js`, `monstres.js`** : restent du `.js` commenté
   (assignent dans `window.DB`, chargés en `<script>` synchrone) car ils servent de
   config documentée et ne passent pas par l'Éditeur.
+- **Datalists** : les `<option>` d'autocomplétion ne portent **que** `value`, sans
+  contenu textuel ni `label` — certains navigateurs insèrent le texte de l'option à la
+  place de sa valeur (on récupérait le **dé** au lieu du **nom** de la carte). La
+  résolution d'une saisie tolère en plus une correspondance partielle, mais seulement
+  si elle ne désigne **qu'une** carte.
 - **Champ `image`** : on ne met que le **nom du fichier** (ex. `foudre.png`) ;
   `cards.js` préfixe `IMG_BASE` (`assets/cartes/`). Une URL ou un chemin complet
   (avec `/`, `http`, `data:`) est gardé tel quel. Sinon → glyphe arcanique par type.
@@ -300,12 +338,16 @@ Le modèle complet est documenté en tête de `js/wheel.js` ; en résumé :
   ses boutons d'action masqués. Il **reste présent sur la roue et dans la frise**
   (pion et cube marqués en rouge/barrés), il n'en est **pas** retiré.
 - **Équipement (bouton ⚙ sur la fiche, ou à la création)** :
-  - **PJ** : arme, **jusqu'à 6 sorts**, **1 sort de défense**, **1 Shell Control**.
-    Un champ **filtre** au-dessus de la liste de sorts aide à les retrouver.
-  - **Monstre** : **attaques** (nom/dé/effet), **défense**, **passif** affiché en
-    encadré. Préréglages depuis `data/monstres.js`. **Autocomplétion d'import**
-    (datalists `dl-sorts-armes` / `dl-defenses`) : taper un nom de sort/arme ajoute
-    une attaque pré-remplie ; un nom de sort de défense remplit le bloc Défense.
+    Tout ce qui s'équipe passe par le **même sélecteur de cartes** : un
+    **autocomplete** (on tape, on choisit) qui **applique la carte** — on ne saisit
+    jamais d'effets à la main. Les cartes choisies s'affichent en pastilles, ✕ pour
+    retirer.
+  - **PJ** : arme, **jusqu'à 6 sorts**, **1 sort de défense**, **1 Shell Control**
+    (cartes de `sorts.json` / `armes.json`).
+  - **Monstre** : **plusieurs attaques** et **UNE défense** — exactement comme un PJ —
+    prises dans `cartes-monstres.json`, plus le **passif** (texte) affiché en encadré.
+    Préréglages depuis `data/monstres.js`. Un monstre ne se crée donc **pas** d'un
+    seul jet : on crée d'abord ses cartes dans l'onglet **Éditeur**.
 - **Jetons sur piste de durée** : colonnes **P (permanent) + 1→7 tours**
   (`Store.MAX_DUR`, les colonnes CSS s'adaptent toutes seules). On pose un jeton
   (palette `data/jetons.js`) à la durée voulue ; bouton **« −1 tour »** pour faire
@@ -333,18 +375,35 @@ Le modèle complet est documenté en tête de `js/wheel.js` ; en résumé :
     avance le curseur.
   - Ajustement manuel **±1 case** (repousser / avancer) sur l'acteur actif.
 - **Flux d'action** (les dés restent faits à la table) :
-  - PJ **✨ Sort** → liste les sorts équipés, **décompte les PA** du sort choisi.
+  - PJ **✨ Sort** → liste les sorts équipés. **Aucun PA n'est décompté** au clic :
+    le coût réel dépend du jet fait à la table (le journal ne fait que rappeler le
+    coût annoncé sur la carte). Tout se saisit au moment de **Résoudre**.
   - PJ **🗡️ Attaquer** → utilise l'**arme équipée**.
-  - PJ **🛡️ Défense** / **🎮 Shell** (Shell consomme 10 points).
+  - PJ **🛡️ Défense** / **🎮 Shell** (Shell consomme 10 points — coût fixe, lui
+    **est** décompté).
   - Monstre **⚔️ Attaque** → liste ses attaques + bouton **🎲** (tirage aléatoire),
     sans PA. Monstre **🛡️ Défense**.
   - Après le choix, on sélectionne une **cible**, l'**AOE équipe adverse**, ou
     « sans cible ». La **zone de Résolution** affiche alors la carte jouée
     (sort/arme) **face à la carte de défense de la/des cible(s)**.
+  - **✅ Résoudre** (bas de la zone de Résolution) : une ligne par combattant
+    impliqué (l'acteur — *attaquant* ou *défenseur* — puis chaque cible, AOE
+    comprise) avec deux champs **facultatifs**, **PV** et **PA** *perdus*. Un
+    nombre **négatif** en fait **gagner** (soin, regain de PA). Le bouton applique
+    tout d'un coup (PV bornés par PV max, rien ne descend sous 0), écrit le détail
+    au journal et referme la zone. Rien n'est jamais déduit automatiquement :
+    `Store.appliquerPertes` est le seul chemin qui touche aux ressources ici.
   - Plus **+1 PA**, **Concentration (+2)**, **Potion**.
 - **Passif de classe** : cliquer le nom de classe sur la fiche déplie ses passifs ;
   ils s'affichent aussi en direct dans la modale d'ajout/édition (le passif du
   monstre, lui, est toujours visible en encadré).
+- **Combats pré-enregistrés** (bouton ⚔️ **Combats**, `data/combats.js`) : rencontres
+  prêtes à jouer (les PJ **et** leurs adversaires). Charger un combat **remplace**
+  l'état courant par des fiches neuves (PV au max, PA/Shell à 0, roue case 1) et
+  pousse le résumé + les notes de mise en place dans le **journal**. Une fiche de
+  monstre peut se réduire à `{ kind:"monstre", monstreId:"…" }` : le reste est repris
+  du bestiaire (`data/monstres.js`). Premier combat enregistré : **Le Soldat Bleu**
+  (4 PJ niveau 1 équilibrés + le géant) — cf. `campagne/combats/plaine/`.
 - **Bibliothèque** (bouton 📚) : 💾 sur une fiche enregistre un **modèle** (PJ ou
   monstre, ressources réinitialisées) ; on le réinjecte ensuite dans n'importe quel
   combat. **⧉ Duplique** un combattant existant (ex. plusieurs monstres identiques).
@@ -352,9 +411,10 @@ Le modèle complet est documenté en tête de `js/wheel.js` ; en résumé :
 - **Export / Import du combat complet** : **⬇️ Exporter** télécharge un **JSON** de
   tout l'état (combattants, PV/PA/Shell, jetons, roue, journal) ; **⬆️ Importer**
   recharge ce JSON. Idéal pour sauvegarder une session et la reprendre plus tard.
-- **Cartes** (onglet *Cartes*) : sorts (y compris **Shell Control**) et armes,
-  recto/verso avec **flip 3D**, filtrables et **imprimables** (recto+verso côte à
-  côte) pour servir d'aide-mémoire aux joueurs. Direction artistique « Arcane
+- **Cartes** (onglet *Cartes*) : galerie en **deux sections** — 🧙 **cartes joueurs**
+  (sorts, Shell Control, armes) puis 👹 **cartes monstres** (attaques, défenses) —
+  avec un filtre **Camp** et un filtre par type. Recto/verso avec **flip 3D**,
+  **imprimables** (recto+verso côte à côte) pour servir d'aide-mémoire aux joueurs. Direction artistique « Arcane
   Glitch » (bleu-violet, glitch subtil, accent coloré par type) décrite dans
   `ART_DIRECTION.md` — ce fichier contient aussi **2 prompts IA** (style maître +
   template par carte) pour générer les visuels.
@@ -368,8 +428,20 @@ Le modèle complet est documenté en tête de `js/wheel.js` ; en résumé :
     enfants non-3D (`.carte-art`, `.carte-body`).
 - **Éditeur de cartes** (onglet *Éditeur*, `js/cardbuilder.js`) : crée une carte à
   la main (sort ou arme), aperçu live dans le vrai cadre.
+  - **Créer OU modifier** : le champ **✏️ Modifier une carte existante** (autocomplete)
+    recharge **n'importe quelle carte des trois catalogues** — la catégorie bascule
+    toute seule selon la carte trouvée. Même chose via le bouton **✏️** au survol d'une
+    carte dans l'onglet *Cartes*. On modifie, on sauvegarde, le fichier est réécrit. Le champ **`id`** est éditable (vide = généré
+    depuis le nom) — le changer crée une **nouvelle** carte, l'ancienne reste à supprimer.
+  - **Catégorie** : 🧙 Joueurs (Sort / Arme) ou 👹 Monstres (Attaque / Défense) — elle
+    décide du fichier cible, rappelé sous le titre.
+  - **Effets en HTML libre** (`html`) : un grand champ où l'on écrit directement les
+    tableaux — donc **autant de tables qu'on veut** sur une carte. Le **générateur de
+    tableau** juste en dessous ne sert qu'à ça : on compose une table, on l'**insère**
+    dans le champ HTML (ou on copie son HTML). Il n'est jamais enregistré tel quel.
   - **💾 Sauvegarder sur le serveur** : `POST /api/save-card` → upsert (par `id`)
-    dans `data/sorts.json` / `data/armes.json` (nécessite `server.js`).
+    dans `data/sorts.json`, `data/armes.json` ou `data/cartes-monstres.json`
+    (nécessite `server.js`).
   - **Upload d'image à la volée** : choisir un fichier → aperçu instantané (data URL)
     + `POST /api/upload-image?name=…` qui l'écrit dans `assets/cartes/`. Pas de
     recadrage ni de vérif — format conseillé **portrait 3:4 (ex. 600×800), PNG/JPG**.
@@ -389,8 +461,9 @@ Le modèle complet est documenté en tête de `js/wheel.js` ; en résumé :
   sur le graphe, posée sur la frontière du « au moins »). Fonctions pures
   exposées sur `window.OutilsDes` (et en `module.exports` pour Node). Les
   onglets acceptent un **deep-link par hash** (ex. `index.html#outils`).
-- **Supprimer une carte** : dans l'onglet *Cartes*, un bouton 🗑 (au survol) sur
-  chaque carte appelle `POST /api/delete-card` (retire l'entrée par `id` du JSON).
+- **Éditer / supprimer une carte** : dans l'onglet *Cartes*, au survol, **✏️** ouvre la
+  carte dans l'Éditeur et **🗑** appelle `POST /api/delete-card` (retire l'entrée par
+  `id` du JSON).
   L'**image n'est pas supprimée** du dossier `assets/cartes/` (volontaire).
 - **Affichage image** : le fond est posé en **`background-image` inline direct**
   (pas via une variable CSS `--img`, peu fiable sous Firefox). Les images
@@ -400,11 +473,19 @@ Le modèle complet est documenté en tête de `js/wheel.js` ; en résumé :
 
 - Ajouter un **jeton** : copier un bloc dans `data/jetons.js` (`id`, `nom`, `icone`
   emoji, `couleur` hex, `negatif`, `max`, `desc`).
-- Ajouter un **sort/arme** : suivre la structure existante (`table.entetes` +
-  `table.lignes`) ; le verso se génère tout seul.
+- Ajouter/modifier une **carte** (sort, arme, attaque ou défense de monstre) : passer
+  par l'onglet **Éditeur** — il écrit dans le bon fichier. À la main, respecter la
+  structure : `id`, `nom`, `type`, et les effets dans `html`.
+- **Plusieurs tables sur une même carte** : quand une **condition d'état** change
+  toute la résolution (armure portée ou non, phase de combat), on remplace `table`
+  par `tables: [{ titre, entetes, lignes }, …]` — une table par état, `titre` nomme
+  l'état. Vaut pour les sorts, armes, attaques et défenses ; `table` (singulier)
+  reste accepté pour les cartes à résolution unique. Cf. la règle « Une table = un
+  seul jet » plus haut et `monstres/Le Soldat Bleu.md`.
 - Ajouter un **monstre** au bestiaire (`data/monstres.js`) : `stats`, `level`,
-  `passif` (texte), `attaques: [{nom, de, desc?, table?}]`, `defense: {nom, de?,
-  desc?, table?}`. Sélectionnable comme préréglage dans la modale.
+  `passif` (texte), `attaques: ["id-de-carte", …]` et `defense: "id-de-carte"` — les
+  cartes doivent exister dans `data/cartes-monstres.json`. Sélectionnable comme
+  préréglage dans la modale.
 - Toute nouvelle **formule** dérivée → `js/rules.js`, en gardant `persos.base`
   comme référence.
 - Garder le **français** partout (noms, libellés, commentaires).

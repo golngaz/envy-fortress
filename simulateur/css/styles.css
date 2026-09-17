@@ -254,6 +254,16 @@ h2,h3{margin:.2em 0 .5em}
 .lib-meta{color:var(--muted);font-size:12px;flex:1}
 .lib-del{color:var(--muted)} .lib-del:hover{color:var(--danger)}
 
+/* combats pré-enregistrés */
+.preset-item{display:flex;flex-direction:column;gap:5px;padding:11px 12px;background:var(--bg2);
+  border:1px solid var(--line);border-radius:9px}
+.preset-item:hover{border-color:var(--accent2)}
+.preset-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.preset-name{font-weight:700;font-size:15px}
+.preset-meta{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.preset-resume{font-size:12px;line-height:1.45;color:var(--txt)}
+.preset-load{align-self:flex-start;margin-top:3px}
+
 /* -------- piste de jetons (durées) -------- */
 .tok-track-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
 .tok-shift{background:var(--panel2);border:1px solid var(--line);color:var(--txt);
@@ -297,6 +307,17 @@ h2,h3{margin:.2em 0 .5em}
 .res-slot,.res-def-item{width: 100%; max-width:240px}
 .res-defs{display:flex;gap:12px;flex-wrap:wrap}
 .res-def-name{font-size:11px;color:var(--mob);font-weight:700;margin-bottom:3px}
+/* bloc « Résoudre » : saisie manuelle des PV/PA réellement perdus */
+.res-apply{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.res-losses{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.res-loss-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.res-loss-name{font-size:13px;font-weight:600;min-width:160px}
+.res-loss-name em{font-style:normal;font-size:11px;color:var(--muted);font-weight:500}
+.res-loss-field{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);font-weight:600}
+.res-loss{width:60px;text-align:center;background:var(--bg2);border:1px solid var(--line);
+  color:var(--txt);border-radius:6px;padding:4px 6px;font-size:13px}
+.res-loss:focus{outline:none;border-color:var(--accent2)}
 /* cartes compactes dans la zone résolution */
 .reszone .carte{height:300px;max-width:240px}
 .carte-msg{padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);
@@ -309,23 +330,23 @@ h2,h3{margin:.2em 0 .5em}
 .tgt-btn.aoe{background:var(--mob);border-color:var(--mob);color:#fff}
 .tgt-btn.none{color:var(--muted)}
 
-/* -------- form équipement -------- */
+/* -------- form équipement : sélecteurs de cartes --------
+   Un seul composant pour tout ce qui s'équipe (sorts, arme, défense, Shell,
+   attaques et défense d'un monstre) : autocomplete + pastilles des cartes. */
 .sub-label{display:block;font-size:12px;color:var(--accent);margin:8px 0 4px}
-.spell-list{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:170px;overflow:auto;
-  padding:6px;background:var(--bg2);border:1px solid var(--line);border-radius:8px}
-.spell-filter{width:100%;padding:7px;border-radius:7px;border:1px solid var(--line);
-  background:var(--bg2);color:var(--txt);font-size:12px;margin-bottom:6px}
-.import-row{display:flex;gap:6px;margin-bottom:8px}
-.import-row input{flex:1;min-width:0;padding:7px;border-radius:7px;border:1px solid var(--line);
+.carte-picker{display:flex;flex-direction:column;gap:6px}
+.cp-input{width:100%;padding:7px;border-radius:7px;border:1px solid var(--line);
   background:var(--bg2);color:var(--txt);font-size:12px}
-.import-row .btn.mini{white-space:nowrap;float:none}
-.spell-check{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;padding:2px}
-.spell-check em{color:var(--muted);font-style:normal;font-size:10px}
-.atk-list{display:flex;flex-direction:column;gap:5px}
-.atk-row{display:grid;grid-template-columns:1.2fr .8fr 1.6fr auto;gap:5px}
-.atk-row input{padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);font-size:12px}
-.atk-del{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:6px;cursor:pointer}
-.atk-del:hover{border-color:var(--danger);color:var(--danger)}
+.cp-input:focus{outline:none;border-color:var(--accent2)}
+.cp-chips{display:flex;flex-wrap:wrap;gap:5px}
+.cp-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 9px;font-size:12px;
+  background:var(--panel2);border:1px solid var(--line);border-radius:999px}
+.cp-chip b{font-weight:600}
+.cp-chip em{font-style:normal;font-size:10px;color:var(--muted)}
+.cp-chip.manquante{border-color:var(--danger);color:#ff9a9a}
+.cp-remove{background:transparent;border:0;color:var(--muted);cursor:pointer;font-size:12px;line-height:1;padding:2px}
+.cp-remove:hover{color:var(--danger)}
+.cp-vide{font-size:11px;color:var(--muted)}
 .btn.mini{padding:2px 8px;font-size:11px;font-weight:600;float:right}
 .modal-title{position:absolute;top:14px;left:18px;font-size:11px;text-transform:uppercase;
   letter-spacing:1px;color:var(--accent)}
@@ -372,7 +393,14 @@ legend{font-size:12px;color:var(--accent);padding:0 6px}
 .eb-msg{font-size:12px;margin:2px 0;min-height:16px;color:var(--muted)}
 .eb-msg.ok{color:var(--ok)} .eb-msg.err{color:#ff9a9a}
 
-/* éditeur de tableau */
+/* champ HTML des effets (le verso de la carte s'écrit en HTML) */
+.eb-html{width:100%;background:#0d0a1e;border:1px solid var(--line);border-radius:8px;
+  color:#9af3ec;font-family:"Consolas",ui-monospace,monospace;font-size:11px;padding:8px;resize:vertical}
+.eb-html:focus{outline:none;border-color:var(--accent2)}
+
+/* générateur de tableau (produit du HTML à insérer dans le champ ci-dessus) */
+.eb-table-bar{display:flex;gap:6px;margin-top:8px}
+.eb-table-bar .btn.mini{float:none}
 .eb-table{display:flex;flex-direction:column;gap:5px}
 .ebt-row{display:grid;gap:5px;align-items:center}
 .ebt-row input{padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);font-size:12px;min-width:0}

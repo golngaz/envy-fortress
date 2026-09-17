@@ -43,6 +43,57 @@ window.Cards = (function () {
     return `<table class="carte-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
   }
 
+  /* --- Une table = UN SEUL jet dans UN SEUL contexte (cf. gameplay/Combat.md).
+   *     Une condition d'ÉTAT (armure portée, phase de combat…) ne se met donc pas
+   *     en ligne : l'entrée porte alors `tables: [{ titre, entetes, lignes }, …]`,
+   *     une table par état. `table` (au singulier) reste accepté. --- */
+
+  /* --- EFFETS : le champ `html` est la forme éditable de référence (tableaux
+   *     écrits directement en HTML, autant qu'on veut sur une même carte).
+   *     `tables` / `table` restent lus pour les données non migrées. --- */
+
+  /** Vrai si la carte a quelque chose à afficher au verso. */
+  function aDesEffets(entree) {
+    if (!entree) return false;
+
+    if (entree.html && String(entree.html).trim()) return true;
+
+    return aUneTable(entree);
+  }
+
+  /** Rend les effets d'une carte : HTML libre en priorité, sinon les tables. */
+  function renderEffets(entree) {
+    if (!entree) return "";
+
+    if (entree.html && String(entree.html).trim()) return `<div class="carte-html">${entree.html}</div>`;
+
+    return renderTables(entree);
+  }
+
+  /** Vrai si l'entrée porte au moins une table de résolution. */
+  function aUneTable(entree) {
+    if (!entree) return false;
+
+    if (Array.isArray(entree.tables) && entree.tables.length) return true;
+
+    return !!(entree.table && entree.table.entetes);
+  }
+
+  /** Rend toutes les tables d'une entrée, chacune précédée du titre de son état. */
+  function renderTables(entree) {
+    if (!entree) return "";
+
+    if (!Array.isArray(entree.tables) || !entree.tables.length) return renderTable(entree.table);
+
+    return entree.tables.map(table => {
+      let titre = "";
+
+      if (table.titre) titre = `<div class="carte-table-titre">${esc(table.titre)}</div>`;
+
+      return titre + renderTable(table);
+    }).join("");
+  }
+
   /** Zone illustration : image de fond OU glyphe arcanique animé. */
   function artHtml(type, image) {
     const url = imgUrl(image);
@@ -81,10 +132,10 @@ window.Cards = (function () {
       <div class="carte-face carte-verso type-${type}">
         <div class="carte-body verso-body">
           <div class="carte-type">${esc(s.nom)}</div>
-          ${s.desc && s.table ? `<p class="carte-desc small">${esc(s.desc)}</p>` : ""}
-          ${renderTable(s.table)}
+          ${s.desc && aDesEffets(s) ? `<p class="carte-desc small">${esc(s.desc)}</p>` : ""}
+          ${renderEffets(s)}
           ${(s.notes || []).map(n => `<p class="carte-note">ℹ︎ ${esc(n)}</p>`).join("")}
-          ${!s.table ? `<p class="carte-desc">${esc(s.desc || "")}</p>` : ""}
+          ${!aDesEffets(s) ? `<p class="carte-desc">${esc(s.desc || "")}</p>` : ""}
           <div class="carte-flip-hint">↻ recto</div>
         </div>
       </div>`;
@@ -110,7 +161,7 @@ window.Cards = (function () {
       <div class="carte-face carte-verso type-arme">
         <div class="carte-body verso-body">
           <div class="carte-type">${esc(a.nom)}</div>
-          ${renderTable(a.table)}
+          ${renderEffets(a)}
           <div class="carte-flip-hint">↻ recto</div>
         </div>
       </div>`;
@@ -135,8 +186,8 @@ window.Cards = (function () {
       <div class="carte-face carte-verso type-${type}">
         <div class="carte-body verso-body">
           <div class="carte-type">${esc(entry.nom)}</div>
-          ${renderTable(entry.table)}
-          ${!entry.table ? `<p class="carte-desc">${esc(entry.desc || "")}</p>` : ""}
+          ${renderEffets(entry)}
+          ${!aDesEffets(entry) ? `<p class="carte-desc">${esc(entry.desc || "")}</p>` : ""}
           <div class="carte-flip-hint">↻ recto</div>
         </div>
       </div>`;
@@ -153,5 +204,11 @@ window.Cards = (function () {
     return el;
   }
 
-  return { sortCard, armeCard, mobCard, TYPE_LABEL, TYPE_GLYPH };
+  /** Convertit d'anciennes données `table`/`tables` en HTML éditable (migration
+   *  d'une carte ouverte dans l'Éditeur). */
+  function tablesEnHtml(entree) {
+    return renderTables(entree);
+  }
+
+  return { sortCard, armeCard, mobCard, tablesEnHtml, TYPE_LABEL, TYPE_GLYPH };
 })();

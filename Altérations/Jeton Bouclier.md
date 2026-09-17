@@ -12,7 +12,7 @@ Certaines attaques ne peuvent pas être défendues par un jeton bouclier.
 
 Une fois utilisé, le jeton **expire** (même en cas d'échec critique).
 
-| DD 1D10 | Effet                  |
+| 1D10 | Effet                  |
 | ---- | ---------------------- |
 | 2+   | Réduit la valeur du dé |
 | 10   | Annule tous les dégâts |

@@ -52,7 +52,7 @@ Au premier regard, un bonheur sans défaut : des lampions qui ne s'éteignent ja
 
 Tant que le Cœur est enfoui, la Réjouissance agit **par ses organes** (elle ne « frappe » pas comme un corps). Choix (1D6 en [[Mode normal]], MJ en [[Mode difficile]]) — mais **si une attraction peut être rallumée, elle privilégie Berceuse**.
 
-| DD 1D6 |                              |
+| 1D6 |                              |
 | -------- | ---------------------------- |
 | 1-2      | [[#Berceuse]]                |
 | 3-4      | [[#Étreinte des fanons]]     |
@@ -61,7 +61,7 @@ Tant que le Cœur est enfoui, la Réjouissance agit **par ses organes** (elle ne
 ## Berceuse (VOL)
 Charme une cible (PJ ou PNJ) qui n'est pas déjà réveillée de force ce tour-ci. **JdS (+VOL)** ; échec → la cible gagne 1 [[Jeton Charme]] et **rejoint une attraction** (rallume un organe). À 2 jetons Charme, la cible **s'endort** (hors-jeu, en cours de digestion) jusqu'à réveil.
 
-| DD 1D10 | Effet sur l'échec du JdS |
+| 1D10 | Effet sur l'échec du JdS |
 | --------- | ------------------------ |
 | 4+        | +1 [[Jeton Charme]]       |
 | 8+        | +1 [[Jeton Charme]], la cible **lâche son tour** (extase) |
@@ -70,7 +70,7 @@ Charme une cible (PJ ou PNJ) qui n'est pas déjà réveillée de force ce tour-c
 ## Étreinte des fanons (FOR)
 Les tentes se referment comme des mâchoires molles sur une cible imprudente.
 
-| DD 1D10 | Attaque     |                                          |
+| 1D10 | Attaque     |                                          |
 | --------- | ----------- | ---------------------------------------- |
 | 4+        | dégât du dé |                                          |
 | 8+        | dégât du dé | + cible **entravée** (collée à la chair) |
@@ -79,7 +79,7 @@ Les tentes se referment comme des mâchoires molles sur une cible imprudente.
 ## Régurgitation sucrée (CTRL) — AOE
 Recrache un flot de sirop bouillant et de friandises gâtées sur **plusieurs cibles désignées**.
 
-| DD 1D10 | Effet (sur chaque cible)                        |
+| 1D10 | Effet (sur chaque cible)                        |
 | --------- | ----------------------------------------------- |
 | 4+        | dégât du dé                                      |
 | 8+        | dégât du dé + [[Jeton Englué]] (déplacement réduit) |
@@ -96,7 +96,7 @@ Active **tant qu'au moins une attraction joue** (Cœur enfoui). Quand la Réjoui
 
 Deux protections par tour **plus** un petit soin : d'où la **sensation** qu'elle est intuable — mais un groupe qui frappe plus fort et plus souvent que ça **lui fait quand même perdre des `PV`**.
 
-| DD 1D6(+CTRL) | Effet du [[Jeton Bénédiction]] |
+| 1D6(+CTRL) | Effet du [[Jeton Bénédiction]] |
 | -------------- | ------------------------------ |
 | 1+             | protégé du montant du dé       |
 | 5+             | protégé de la totalité du coup |

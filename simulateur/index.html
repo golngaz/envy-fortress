@@ -26,6 +26,7 @@
       <button id="btn-add-pj" class="btn primary">+ Personnage</button>
       <button id="btn-add-mob" class="btn">+ Monstre</button>
       <button id="btn-library" class="btn">📚 Bibliothèque</button>
+      <button id="btn-combats" class="btn">⚔️ Combats</button>
       <span class="sep"></span>
       <button id="btn-next-turn" class="btn accent">⏭ Tour global suivant</button>
       <button id="btn-next-actor" class="btn">↪ Acteur suivant</button>
@@ -68,6 +69,13 @@
   <!-- ============================ VUE CARTES ============================ -->
   <main id="view-cartes" class="view">
     <section class="toolbar">
+      <label>Camp :
+        <select id="carte-camp">
+          <option value="tous">Joueurs + monstres</option>
+          <option value="pj">🧙 Joueurs</option>
+          <option value="monstre">👹 Monstres</option>
+        </select>
+      </label>
       <label>Filtrer :
         <select id="carte-filter">
           <option value="all">Toutes</option>
@@ -91,14 +99,18 @@
     <div class="editeur-grid">
       <section class="eb-form">
         <h2>Éditeur de carte</h2>
-        <p class="hint">Crée une carte à la main, puis <b>💾 Sauvegarde</b>-la sur le serveur
-          (écrite dans <code>data/sorts.json</code> / <code>data/armes.json</code>), ou exporte le JSON.</p>
+        <p class="hint">Crée <b>ou modifie</b> une carte, puis <b>💾 Sauvegarde</b>-la : elle est
+          écrite (upsert par <code>id</code>) dans <span id="eb-cible-fichier"><code>data/sorts.json</code></span>.
+          Les cartes <b>joueurs</b> (sorts, armes) et <b>monstres</b> (attaques, défenses) vivent
+          dans des catalogues séparés.</p>
 
         <div class="grid2">
           <div class="field"><label>Catégorie</label>
             <select id="eb-kind">
-              <option value="sort">Sort</option>
-              <option value="arme">Arme</option>
+              <option value="sort">🧙 Joueurs — Sort</option>
+              <option value="arme">🧙 Joueurs — Arme</option>
+              <option value="monstre-attaque">👹 Monstres — Attaque</option>
+              <option value="monstre-defense">👹 Monstres — Défense</option>
             </select>
           </div>
           <div class="field" id="eb-type-wrap"><label>Type de sort</label>
@@ -111,6 +123,17 @@
               <option value="shell">Shell Control (cyan)</option>
             </select>
           </div>
+        </div>
+
+        <div class="grid2">
+          <div class="field"><label>✏️ Modifier une carte existante</label>
+            <input id="eb-charger" list="dl-eb-cartes" placeholder="🔎 nom de la carte à charger…"/>
+            <span class="hint">N'importe quelle carte des <b>trois</b> catalogues (joueurs et
+              monstres) : le formulaire se remplit, la catégorie bascule toute seule, tu modifies,
+              puis 💾 réécrit le fichier. Aussi accessible via ✏️ au survol d'une carte de la galerie.</span></div>
+          <div class="field"><label>Identifiant (<code>id</code>)</label>
+            <input id="eb-id" placeholder="laisser vide = généré depuis le nom"/>
+            <button type="button" id="eb-nouvelle" class="btn ghost mini">✚ Nouvelle carte</button></div>
         </div>
 
         <div class="field"><label>Nom</label><input id="eb-nom" placeholder="Nom de la carte"/></div>
@@ -135,16 +158,33 @@
         </div>
 
         <div class="field"><label>Citation / ambiance (optionnel)</label><textarea id="eb-flavor" rows="2"></textarea></div>
-        <div class="field eb-sort-only"><label>Description / effet hors-tableau (optionnel)</label><textarea id="eb-desc" rows="2"></textarea></div>
+        <div class="field"><label>Description / effet hors-tableau (optionnel)</label><textarea id="eb-desc" rows="2"></textarea></div>
         <div class="field eb-sort-only"><label>Notes (une par ligne, optionnel)</label><textarea id="eb-notes" rows="2"></textarea></div>
 
+        <div class="field"><label>Effets — HTML libre</label>
+          <textarea id="eb-html" class="eb-html" rows="10" spellcheck="false"
+            placeholder="&lt;table class=&quot;carte-table&quot;&gt;…&lt;/table&gt;"></textarea>
+          <span class="hint">C'est le <b>verso</b> de la carte. On y met autant de tableaux qu'on veut —
+            un par condition d'état, précédé de
+            <code>&lt;div class="carte-table-titre"&gt;Avec l'armure&lt;/div&gt;</code>.
+            Classe à utiliser pour un tableau : <code>carte-table</code>.</span></div>
+
         <fieldset>
-          <legend>Tableau de résolution
+          <legend>🔧 Générateur de tableau
             <button type="button" id="eb-add-col" class="btn ghost mini">+ col</button>
             <button type="button" id="eb-del-col" class="btn ghost mini">− col</button>
             <button type="button" id="eb-add-row" class="btn ghost mini">+ ligne</button>
           </legend>
+          <p class="hint">Outil d'aide : compose un tableau ici, puis <b>insère</b> son HTML dans le
+            champ « Effets » ci-dessus (ou copie-le pour le coller où tu veux). Il ne fait rien d'autre —
+            c'est le champ HTML qui est enregistré.</p>
+          <div class="field"><label>Titre d'état (optionnel)</label>
+            <input id="eb-table-titre" placeholder="Avec l'armure spirituelle"/></div>
           <div id="eb-table" class="eb-table"></div>
+          <div class="eb-table-bar">
+            <button type="button" id="eb-table-insert" class="btn primary mini">⇩ Insérer dans les effets</button>
+            <button type="button" id="eb-table-copy" class="btn ghost mini">📋 Copier le HTML</button>
+          </div>
         </fieldset>
       </section>
 
@@ -207,14 +247,15 @@
         <div id="pj-preview" class="preview"></div>
         <fieldset>
           <legend>Équipement</legend>
-          <div class="field"><label>Arme</label><select id="pj-arme"></select></div>
+          <p class="hint">Chaque ligne applique une <b>carte</b> : tape les premières lettres,
+            choisis dans la liste, la carte est équipée.</p>
+          <div class="field"><label>🗡️ Arme</label><div class="carte-picker" data-champ="arme"></div></div>
           <div class="grid2">
-            <div class="field"><label>Sort de défense</label><select id="pj-defense"></select></div>
-            <div class="field"><label>Shell Control</label><select id="pj-shell"></select></div>
+            <div class="field"><label>🛡️ Sort de défense</label><div class="carte-picker" data-champ="defense"></div></div>
+            <div class="field"><label>🎮 Shell Control</label><div class="carte-picker" data-champ="shell"></div></div>
           </div>
-          <label class="sub-label">Sorts équipés (max 6)</label>
-          <input id="pj-sorts-filter" class="spell-filter" placeholder="🔎 filtrer les sorts…"/>
-          <div id="pj-sorts" class="spell-list"></div>
+          <div class="field"><label>✨ Sorts équipés (max 6)</label>
+            <div class="carte-picker" data-champ="sorts"></div></div>
         </fieldset>
         <div class="modal-actions">
           <button type="button" class="btn ghost" data-close-modal>Annuler</button>
@@ -246,24 +287,15 @@
         <div id="mob-preview" class="preview"></div>
         <div class="field"><label>Passif (affiché sur la fiche)</label><textarea id="mob-passif" rows="2"></textarea></div>
         <fieldset>
-          <legend>Attaques <button type="button" id="mob-add-atk" class="btn ghost mini">+ attaque vide</button></legend>
-          <div class="import-row">
-            <input id="mob-import-atk" list="dl-sorts-armes" placeholder="🔎 importer un sort / une arme…"/>
-            <button type="button" id="mob-import-atk-btn" class="btn ghost mini">↳ ajouter</button>
-          </div>
-          <div id="mob-atks" class="atk-list"></div>
-        </fieldset>
-        <fieldset>
-          <legend>Défense</legend>
-          <div class="import-row">
-            <input id="mob-import-def" list="dl-defenses" placeholder="🔎 importer un sort de défense…"/>
-            <button type="button" id="mob-import-def-btn" class="btn ghost mini">↳ remplir</button>
-          </div>
-          <div class="grid2">
-            <div class="field"><label>Nom</label><input id="mob-def-nom" placeholder="Nom de la défense"/></div>
-            <div class="field"><label>Dé</label><input id="mob-def-de" placeholder="1D4…"/></div>
-          </div>
-          <div class="field"><label>Effet</label><input id="mob-def-eff" placeholder="Effet de la défense"/></div>
+          <legend>Attaques &amp; défense</legend>
+          <p class="hint">Un monstre porte <b>plusieurs attaques</b> et <b>une seule défense</b>,
+            comme un PJ — ce sont des <b>cartes</b> du catalogue
+            <code>data/cartes-monstres.json</code>. Pour en créer une nouvelle :
+            onglet <b>Éditeur</b> → catégorie « 👹 Monstres ».</p>
+          <div class="field"><label>⚔️ Attaques</label>
+            <div class="carte-picker" data-champ="mobAttaques"></div></div>
+          <div class="field"><label>🛡️ Défense</label>
+            <div class="carte-picker" data-champ="mobDefense"></div></div>
         </fieldset>
         <div class="modal-actions">
           <button type="button" class="btn ghost" data-close-modal>Annuler</button>
@@ -284,15 +316,32 @@
     </div>
   </div>
 
-  <!-- Listes d'autocomplétion (remplies au démarrage par app.js) -->
-  <datalist id="dl-sorts-armes"></datalist>
-  <datalist id="dl-defenses"></datalist>
+  <!-- ===================== MODALE COMBATS PRÉ-ENREGISTRÉS ==================== -->
+  <div id="combats-backdrop" class="modal-backdrop">
+    <div class="modal">
+      <button class="modal-close" data-close-combats>✕</button>
+      <h2>⚔️ Combats pré-enregistrés</h2>
+      <p class="hint">Rencontres prêtes à jouer (<code>data/combats.js</code>). Charger un combat
+        <b>remplace</b> le combat en cours : fiches neuves, PV au max, roue réinitialisée.</p>
+      <div id="combats-list" class="lib-list"></div>
+    </div>
+  </div>
+
+  <!-- Listes d'autocomplétion (remplies au démarrage par app.js / cardbuilder.js) -->
+  <datalist id="dl-cartes-sorts"></datalist>
+  <datalist id="dl-cartes-armes"></datalist>
+  <datalist id="dl-cartes-defenses"></datalist>
+  <datalist id="dl-cartes-shell"></datalist>
+  <datalist id="dl-cartes-mob-atk"></datalist>
+  <datalist id="dl-cartes-mob-def"></datalist>
+  <datalist id="dl-eb-cartes"></datalist>
 
   <!-- Données : jetons/classes/monstres en .js (config commentée),
        sorts/armes en .json (chargés par boot.js via fetch). -->
   <script src="data/jetons.js"></script>
   <script src="data/classes.js"></script>
   <script src="data/monstres.js"></script>
+  <script src="data/combats.js"></script>
   <!-- Moteur -->
   <script src="js/rules.js"></script>
   <script src="js/wheel.js"></script>

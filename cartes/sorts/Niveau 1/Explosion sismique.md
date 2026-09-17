@@ -1,8 +1,10 @@
 ---
 PA: 15
+type: attaque
+cible: ennemis
 ---
 
-| DD 1D20+1D4(+INT) | Dégât         | Effet                                         |
+| 1D20+1D4(+INT) | Dégât         | Effet                                         |
 | -------------- | ------------- | --------------------------------------------- |
 | 1-5            |               | S'ajoute un [[Jeton menacé]] à soit même      |
 | 6+             | Dégât des dés |                                               |

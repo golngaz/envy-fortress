@@ -7,8 +7,9 @@
 
 var harness = require("./harness.js");
 var wheelTests = require("./wheel.test.js");
+var combatsTests = require("./combats.test.js");
 
-var summary = harness.runSuites(wheelTests.SUITES);
+var summary = harness.runSuites(wheelTests.SUITES.concat(combatsTests.SUITES));
 
 summary.failed.forEach(function (c) {
   console.log("✗ " + c.name +

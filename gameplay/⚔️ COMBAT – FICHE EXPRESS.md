@@ -23,10 +23,11 @@
 ### 🎬 Actions (1)
 
 ✨ Sort (–PA)  
+🎲 Coût conditionnel tenté sans les PA → raté = **rien ne s'applique**, 0 PA perdu, action consommée  
 🗡️ Attaquer  
 🧪 Potion  
 🧠 Concentration (+2 PA, skip)
-🛡️ Défense spéciale si ennemi ciblé (+ JdS)
+🛡️ Défense spéciale si ennemi ciblé (+ JdS) — **même si l’attaque rate**
 🛡️ Bloqué/esquivé = pas d’alté (sauf exception) 
 💥 Touché = dégâts + altérations/effets
 
@@ -43,7 +44,7 @@
 - 🧠 difficile = MJ
 
 ⚔️ Attaque (dé si choix)  
-🛡️ Défense spéciale si joueur ciblé (+ JdS)
+🛡️ Défense spéciale si joueur ciblé (+ JdS) — **même si l’attaque rate** ; c’est elle qui décide du toucher
 🛡️ Bloqué/esquivé = pas d’alté (sauf exception)  
 💥 Touché = dégâts + altérations/effets
 

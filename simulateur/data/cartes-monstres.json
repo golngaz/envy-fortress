@@ -1,0 +1,61 @@
+[
+  {
+    "id": "morgenstern-du-geant-bleu",
+    "nom": "Attaque de base (Morgenstern)",
+    "type": "attaque",
+    "camp": "monstre",
+    "de": "1D20 (1-17)",
+    "image": "",
+    "desc": "Frappe au Morgenstern du géant bleu (dégâts de l'arme + FOR).",
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D6</th><th>Dégâts</th></tr></thead>\n  <tbody>\n    <tr><td>1+</td><td>Dégâts du dé + FOR</td></tr>\n  </tbody>\n</table>"
+  },
+  {
+    "id": "bannissement-du-soldat-bleu",
+    "nom": "Bannissement du soldat bleu",
+    "type": "attaque",
+    "camp": "monstre",
+    "de": "1D20 (18+)",
+    "image": "",
+    "desc": "Bannit la cible dans un lieu lié à son lore. Après usage, le géant perd définitivement son armure spirituelle.",
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>JdS 1D20(DD12)(+INT)</th><th>Effet</th></tr></thead>\n  <tbody>\n    <tr><td>Échec</td><td>La cible est bannie dans un lieu spécial lié à son lore, au hasard.</td></tr>\n    <tr><td>Réussite</td><td>La cible résiste.</td></tr>\n  </tbody>\n</table>",
+    "notes": [
+      "Après ce sort, le géant perd son armure spirituelle définitivement."
+    ]
+  },
+  {
+    "id": "garde-du-geant",
+    "nom": "Garde du géant",
+    "type": "defense",
+    "camp": "monstre",
+    "de": "1D10",
+    "image": "",
+    "html": "<div class=\"carte-table-titre\">Avec l'armure spirituelle</div>\n<table class=\"carte-table\">\n  <thead><tr><th>1D10</th><th>Effet</th></tr></thead>\n  <tbody>\n    <tr><td>1+</td><td>Bloque tous les dégâts</td></tr>\n  </tbody>\n</table>\n<div class=\"carte-table-titre\">Sans l'armure</div>\n<table class=\"carte-table\">\n  <thead><tr><th>1D10</th><th>Effet</th></tr></thead>\n  <tbody>\n    <tr><td>10+</td><td>Bloque la valeur du dé</td></tr>\n  </tbody>\n</table>"
+  },
+  {
+    "id": "coup-de-boule",
+    "nom": "Coup de boule (FOR)",
+    "type": "attaque",
+    "camp": "monstre",
+    "de": "1D20",
+    "image": "",
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D20</th><th>Attaque</th><th>Effet</th></tr></thead>\n  <tbody>\n    <tr><td>2+</td><td>Dégâts du dé</td><td>—</td></tr>\n    <tr><td>15+</td><td>Dégâts du dé +5</td><td>Brûle la cible</td></tr>\n    <tr><td>20+</td><td>Dégâts du dé ×2</td><td>Brûle (si ≤10 au tour précédent)</td></tr>\n  </tbody>\n</table>"
+  },
+  {
+    "id": "feu-infernal",
+    "nom": "Feu Infernal",
+    "type": "attaque",
+    "camp": "monstre",
+    "de": "1D4",
+    "image": "",
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D4</th><th>Effet</th><th>JdS</th></tr></thead>\n  <tbody>\n    <tr><td>2+</td><td>Dégât du dé + 2 Brûlures 🔥</td><td>CON DD10 +INT</td></tr>\n  </tbody>\n</table>"
+  },
+  {
+    "id": "tu-as-ose",
+    "nom": "Tu as osé",
+    "type": "defense",
+    "camp": "monstre",
+    "de": "1D4",
+    "image": "",
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D4</th><th>Dégât</th><th>Effet</th><th>JdS</th></tr></thead>\n  <tbody>\n    <tr><td>1+</td><td>Dégâts du dé</td><td>Inflige une brûlure 🔥</td><td>CON</td></tr>\n  </tbody>\n</table>"
+  }
+]

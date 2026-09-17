@@ -34,7 +34,7 @@ Trois êtres (au moins) se mutilent sans un cri. Ils ne sont **pas hostiles** �
 
 # Si les PJ attaquent
 
-Les suppliciés sont **extrêmement faibles** (plus encore que [[L'architecte|Génos]]) et ne se défendent quasiment pas — ils **accueillent** les coups. → [[campagne/combats/étage 1/Les suppliciés (combat)|Combat : les suppliciés]].
+Les suppliciés sont **extrêmement faibles** (plus encore que [[L'architecte (Génos)|Génos]]) et ne se défendent quasiment pas — ils **accueillent** les coups. → [[campagne/combats/étage 1/Les suppliciés (combat)|Combat : les suppliciés]].
 
 # Un / Plusieurs PNJ meurent
 

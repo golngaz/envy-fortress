@@ -8,25 +8,7 @@
     "de": "1D10",
     "image": "",
     "flavor": "Les sorts Hall Humettes sont très utiles pour faire de petits feux de camps sans trop se prendre la tête…",
-    "table": {
-      "entetes": [
-        "DD 1D10",
-        "Dégâts",
-        "Effet"
-      ],
-      "lignes": [
-        [
-          "4+",
-          "valeur du dé",
-          "Applique 1 Brûlure 🔥 à l'ennemi."
-        ],
-        [
-          "10",
-          "valeur du dé",
-          "Applique 2 Brûlures 🔥 à l'ennemi."
-        ]
-      ]
-    }
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D10</th><th>Dégâts</th><th>Effet</th></tr></thead>\n  <tbody>\n    <tr><td>4+</td><td>valeur du dé</td><td>Applique 1 Brûlure 🔥 à l'ennemi.</td></tr>\n    <tr><td>10</td><td>valeur du dé</td><td>Applique 2 Brûlures 🔥 à l'ennemi.</td></tr>\n  </tbody>\n</table>"
   },
   {
     "id": "explosion-sismique",
@@ -36,30 +18,7 @@
     "pa": "15",
     "de": "1D20 + 1D4 (+INT)",
     "image": "",
-    "table": {
-      "entetes": [
-        "DD",
-        "Dégât",
-        "Effet"
-      ],
-      "lignes": [
-        [
-          "1-5",
-          "—",
-          "S'ajoute un jeton Menacé ❗ à soi-même."
-        ],
-        [
-          "6+",
-          "Dégât des dés",
-          "—"
-        ],
-        [
-          "13+",
-          "Dégât des dés",
-          "Ajoute un jeton Menacé ❗ à tous les ennemis."
-        ]
-      ]
-    }
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D20+1D4(+INT)</th><th>Dégât</th><th>Effet</th></tr></thead>\n  <tbody>\n    <tr><td>1-5</td><td>—</td><td>S'ajoute un jeton Menacé ❗ à soi-même.</td></tr>\n    <tr><td>6+</td><td>Dégât des dés</td><td>—</td></tr>\n    <tr><td>13+</td><td>Dégât des dés</td><td>Ajoute un jeton Menacé ❗ à tous les ennemis.</td></tr>\n  </tbody>\n</table>"
   },
   {
     "id": "decharge-opportuniste",
@@ -70,22 +29,7 @@
     "de": "1D10 + 1D4",
     "image": "",
     "flavor": "Une brève décharge d'énergie libérée lorsque le lanceur déborde de puissance, transformant un excès de ressources en une impulsion rapide.",
-    "table": {
-      "entetes": [
-        "Coût",
-        "DD",
-        "Dégâts",
-        "Spécial"
-      ],
-      "lignes": [
-        [
-          "2 PA (0 PA)",
-          "1+",
-          "valeur du dé",
-          "Coûte 0 PA si le personnage possède ≥ 6 PA."
-        ]
-      ]
-    }
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>Coût</th><th>1D10+1D4(+INT)</th><th>Dégâts</th><th>Spécial</th></tr></thead>\n  <tbody>\n    <tr><td>2 PA (0 PA)</td><td>1+</td><td>valeur du dé</td><td>Coûte 0 PA si le personnage possède ≥ 6 PA.</td></tr>\n  </tbody>\n</table>"
   },
   {
     "id": "opportuniste",
@@ -95,20 +39,7 @@
     "pa": "1",
     "de": "1D4",
     "image": "",
-    "table": {
-      "entetes": [
-        "DD 1D4",
-        "Dégâts",
-        "Effet"
-      ],
-      "lignes": [
-        [
-          "1+",
-          "valeur du dé",
-          "Double les dégâts si l'ennemi visé est affecté par un état négatif."
-        ]
-      ]
-    }
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D4</th><th>Dégâts</th><th>Effet</th></tr></thead>\n  <tbody>\n    <tr><td>1+</td><td>valeur du dé</td><td>Double les dégâts si l'ennemi visé est affecté par un état négatif.</td></tr>\n  </tbody>\n</table>"
   },
   {
     "id": "affaiblissement",
@@ -119,22 +50,18 @@
     "de": "1D10",
     "image": "",
     "desc": "Affaiblit un personnage cible. JdS (+FOR).",
-    "table": {
-      "entetes": [
-        "DD 1D10",
-        "Effet"
-      ],
-      "lignes": [
-        [
-          "1+",
-          "Applique un jeton Affaiblissement 📉 (2) à l'ennemi visé."
-        ],
-        [
-          "10+",
-          "Applique un jeton supplémentaire."
-        ]
-      ]
-    }
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D10</th><th>Effet</th></tr></thead>\n  <tbody>\n    <tr><td>1+</td><td>Applique un jeton Affaiblissement 📉 (2) à l'ennemi visé.</td></tr>\n    <tr><td>10+</td><td>Applique un jeton supplémentaire.</td></tr>\n  </tbody>\n</table>"
+  },
+  {
+    "id": "benediction-chevaliere",
+    "nom": "Bénédiction chevalière",
+    "type": "soin",
+    "niveau": 1,
+    "pa": "3",
+    "de": "1D10(+CON)",
+    "image": "",
+    "desc": "Protège un allié ou soi-même en lui donnant un jeton Bénédiction (Permanent).",
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D10(+CON)</th><th>Effet</th></tr></thead>\n  <tbody>\n    <tr><td>4+</td><td>Donne un jeton Bénédiction ✨ (Permanent) à un allié ou à soi-même.</td></tr>\n  </tbody>\n</table>"
   },
   {
     "id": "protection-chevaliere",
@@ -145,30 +72,7 @@
     "de": "1D10",
     "image": "",
     "desc": "Protège un allié uniquement du prochain coup à son encontre. Valable un seul tour.",
-    "table": {
-      "entetes": [
-        "DD 1D10",
-        "Effet 1",
-        "Effet 2"
-      ],
-      "lignes": [
-        [
-          "1+",
-          "Soigné du montant du dé",
-          "—"
-        ],
-        [
-          "8+",
-          "Soigné de la totalité du coup",
-          "—"
-        ],
-        [
-          "10+",
-          "Soigné de la totalité du coup",
-          "Donne un Bouclier 🛡️ à cet allié."
-        ]
-      ]
-    }
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D10</th><th>Effet 1</th><th>Effet 2</th></tr></thead>\n  <tbody>\n    <tr><td>1+</td><td>Soigné du montant du dé</td><td>—</td></tr>\n    <tr><td>8+</td><td>Soigné de la totalité du coup</td><td>—</td></tr>\n    <tr><td>10+</td><td>Soigné de la totalité du coup</td><td>Donne un Bouclier 🛡️ à cet allié.</td></tr>\n  </tbody>\n</table>"
   },
   {
     "id": "benediction-magicien",
@@ -179,33 +83,10 @@
     "de": "1D10",
     "image": "",
     "desc": "Soin polyvalent. En combat : soigne du montant du dé (2+). Hors combat : soigne l'équipe selon le DD (utilisable une seule fois entre deux Safe zones).",
-    "table": {
-      "entetes": [
-        "DD 1D10",
-        "En combat",
-        "Hors combat"
-      ],
-      "lignes": [
-        [
-          "2+",
-          "Soigne du montant du dé",
-          "Soigne l'équipe — si aucun membre mis à terre au dernier combat."
-        ],
-        [
-          "5+",
-          "—",
-          "Soigne l'équipe — un mort ou moins au dernier combat."
-        ],
-        [
-          "8+",
-          "—",
-          "Soigne l'équipe (sans condition)."
-        ]
-      ]
-    },
     "notes": [
       "Hors combat : utilisable une seule fois entre deux Safe zones."
-    ]
+    ],
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D10</th><th>En combat</th><th>Hors combat</th></tr></thead>\n  <tbody>\n    <tr><td>2+</td><td>Soigne du montant du dé</td><td>Soigne l'équipe — si aucun membre mis à terre au dernier combat.</td></tr>\n    <tr><td>5+</td><td>—</td><td>Soigne l'équipe — un mort ou moins au dernier combat.</td></tr>\n    <tr><td>8+</td><td>—</td><td>Soigne l'équipe (sans condition).</td></tr>\n  </tbody>\n</table>"
   },
   {
     "id": "surcharge-mage",
@@ -216,34 +97,7 @@
     "de": "1D10 (+INT)",
     "image": "",
     "flavor": "Le mage force le flux magique au-delà de ses limites… au prix de brûlures internes et d'un risque de paralysie soudaine.",
-    "table": {
-      "entetes": [
-        "DD 1D10(+INT)",
-        "Effet",
-        "Effet 2",
-        "Effet 3"
-      ],
-      "lignes": [
-        [
-          "1",
-          "Gagne 2 PA",
-          "Paralysé 🥶 (1)",
-          "S'inflige 1 Brûlure 🔥 (3)"
-        ],
-        [
-          "2+",
-          "Gagne 5 PA",
-          "S'inflige 1 Brûlure 🔥 (3)",
-          "—"
-        ],
-        [
-          "10",
-          "Gagne 4 PA",
-          "S'inflige 1 Brûlure 🔥 (3)",
-          "Gagne un jeton PA ⚡ (2)"
-        ]
-      ]
-    }
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D10(+INT)</th><th>Effet</th><th>Effet 2</th><th>Effet 3</th></tr></thead>\n  <tbody>\n    <tr><td>1</td><td>Gagne 2 PA</td><td>Paralysé 🥶 (1)</td><td>S'inflige 1 Brûlure 🔥 (3)</td></tr>\n    <tr><td>2+</td><td>Gagne 5 PA</td><td>S'inflige 1 Brûlure 🔥 (3)</td><td>—</td></tr>\n    <tr><td>10</td><td>Gagne 4 PA</td><td>S'inflige 1 Brûlure 🔥 (3)</td><td>Gagne un jeton PA ⚡ (2)</td></tr>\n  </tbody>\n</table>"
   },
   {
     "id": "evolution",
@@ -253,54 +107,27 @@
     "pa": "3",
     "de": "1D20 (+INT)",
     "image": "",
-    "table": {
-      "entetes": [
-        "DD 1D20(+INT)",
-        "Effet"
-      ],
-      "lignes": [
-        [
-          "4+",
-          "Ajoute un jeton PA ⚡ en permanent."
-        ]
-      ]
-    }
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D20(+INT)</th><th>Effet</th></tr></thead>\n  <tbody>\n    <tr><td>4+</td><td>Ajoute un jeton PA ⚡ en permanent.</td></tr>\n  </tbody>\n</table>"
   },
   {
     "id": "ordonner",
     "nom": "Ordonner",
     "type": "utilitaire",
     "niveau": 1,
-    "pa": "1",
-    "de": null,
     "image": "",
-    "desc": "Applique un jeton Menacé ❗ (Permanent) au personnage de son choix."
+    "pa": "3, 2 ou 0",
+    "de": "1D20 (+CTRL)",
+    "desc": "Passe son tour et choisit deux alliés qui jouent l'un après l'autre. Ils consomment leur tour de jeu global (ne rejouent pas, sans toucher leur position sur la roue).",
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D20(+CTRL)</th><th>Effet</th></tr></thead>\n  <tbody>\n    <tr><td>10+</td><td>Coûte uniquement 2 PA.</td></tr>\n    <tr><td>20</td><td>La compétence est gratuite.</td></tr>\n  </tbody>\n</table>"
   },
   {
     "id": "organisation-strategique",
     "nom": "Organisation stratégique",
     "type": "utilitaire",
     "niveau": 1,
-    "pa": "3, 2 ou 0",
-    "de": "1D20 (+CTRL)",
     "image": "",
-    "desc": "Passe son tour et choisit deux alliés qui jouent l'un après l'autre. Ils consomment leur tour de jeu global (ne rejouent pas, sans toucher leur position sur la roue).",
-    "table": {
-      "entetes": [
-        "1D20 (+CTRL)",
-        "Effet"
-      ],
-      "lignes": [
-        [
-          "10+",
-          "Coûte uniquement 2 PA."
-        ],
-        [
-          "20",
-          "La compétence est gratuite."
-        ]
-      ]
-    }
+    "pa": "1",
+    "desc": "Applique un jeton Menacé ❗ (Permanent) au personnage de son choix."
   },
   {
     "id": "sous-pression",
@@ -321,25 +148,7 @@
     "pa": "—",
     "de": "1D4 (+CON)",
     "image": "",
-    "table": {
-      "entetes": [
-        "DD 1D4(+CON)",
-        "Effet",
-        "Effet 2"
-      ],
-      "lignes": [
-        [
-          "2+",
-          "Bloque les dégâts de la valeur du dé",
-          "—"
-        ],
-        [
-          "4",
-          "Bloque les dégâts de la valeur du dé",
-          "+2 dégâts bloqués"
-        ]
-      ]
-    }
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D4(+CON)</th><th>Effet</th><th>Effet 2</th></tr></thead>\n  <tbody>\n    <tr><td>2+</td><td>Bloque les dégâts de la valeur du dé</td><td>—</td></tr>\n    <tr><td>4</td><td>Bloque les dégâts de la valeur du dé</td><td>+2 dégâts bloqués</td></tr>\n  </tbody>\n</table>"
   },
   {
     "id": "reflet",
@@ -349,25 +158,7 @@
     "pa": "—",
     "de": "1D4",
     "image": "",
-    "table": {
-      "entetes": [
-        "DD 1D4",
-        "Effet",
-        "Effet 2"
-      ],
-      "lignes": [
-        [
-          "2+",
-          "Renvoie la moitié des dégâts en Bruts",
-          "—"
-        ],
-        [
-          "4",
-          "Renvoie la moitié des dégâts en Bruts",
-          "Ne subit que la moitié des dégâts"
-        ]
-      ]
-    }
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D4</th><th>Effet</th><th>Effet 2</th></tr></thead>\n  <tbody>\n    <tr><td>2+</td><td>Renvoie la moitié des dégâts en Bruts</td><td>—</td></tr>\n    <tr><td>4</td><td>Renvoie la moitié des dégâts en Bruts</td><td>Ne subit que la moitié des dégâts</td></tr>\n  </tbody>\n</table>"
   },
   {
     "id": "tendre-autre-joue",
@@ -377,18 +168,7 @@
     "pa": "—",
     "de": "1D4 (+CON)",
     "image": "",
-    "table": {
-      "entetes": [
-        "DD 1D4(+CON)",
-        "Effet"
-      ],
-      "lignes": [
-        [
-          "2+",
-          "Prend les dégâts, mais gagne un Bouclier 🛡️."
-        ]
-      ]
-    }
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D4(+CON)</th><th>Effet</th></tr></thead>\n  <tbody>\n    <tr><td>2+</td><td>Prend les dégâts, mais gagne un Bouclier 🛡️.</td></tr>\n  </tbody>\n</table>"
   },
   {
     "id": "esquive-opportuniste",
@@ -399,33 +179,10 @@
     "de": "1D20 (+VIT)",
     "image": "",
     "flavor": "Le joueur se décide à esquiver cette attaque avec ses réflexes primitifs.",
-    "table": {
-      "entetes": [
-        "DD 1D20(+VIT)",
-        "Effet"
-      ],
-      "lignes": [
-        [
-          "1",
-          "Encaisser l'attaque OU esquiver pour la renvoyer sur un autre joueur au hasard (qui ne pourra pas se défendre)."
-        ],
-        [
-          "3+",
-          "Esquive ; l'attaque est renvoyée sur un autre joueur au hasard (qui se défend normalement)."
-        ],
-        [
-          "10+",
-          "Esquive ; l'attaque renvoyée sur un joueur au choix du défendeur (se défend normalement)."
-        ],
-        [
-          "18+",
-          "Esquive complètement l'attaque."
-        ]
-      ]
-    },
     "notes": [
       "S'il n'y a qu'un seul joueur dans le combat, il subit toujours les dégâts sauf sur 18+."
-    ]
+    ],
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D20(+VIT)</th><th>Effet</th></tr></thead>\n  <tbody>\n    <tr><td>1</td><td>Encaisser l'attaque OU esquiver pour la renvoyer sur un autre joueur au hasard (qui ne pourra pas se défendre).</td></tr>\n    <tr><td>3+</td><td>Esquive ; l'attaque est renvoyée sur un autre joueur au hasard (qui se défend normalement).</td></tr>\n    <tr><td>10+</td><td>Esquive ; l'attaque renvoyée sur un joueur au choix du défendeur (se défend normalement).</td></tr>\n    <tr><td>18+</td><td>Esquive complètement l'attaque.</td></tr>\n  </tbody>\n</table>"
   },
   {
     "id": "acces-gratuit",

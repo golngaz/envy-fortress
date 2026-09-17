@@ -1,3 +1,7 @@
+---
+type: shell
+cible: alliés
+---
 Restaure **intégralement** les points de vie de **2 alliés** (PV ramenés à leur maximum).
 
 *On recharge un état sauvegardé : la blessure n'a jamais eu lieu.*

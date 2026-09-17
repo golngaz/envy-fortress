@@ -36,4 +36,4 @@ Des créatures errent dans les haies : les **Silencieux**. Ce sont les **[[Ombre
 Le jardin débouche sur la **vieille tour en ruine** (exposition sur l'orgueil, combat optionnel [[Garde de la tour]], puis la rencontre du [[LORE/premier étage/Le bouffon|bouffon]] à la redescente). Au-delà s'ouvre l'**orée de la forêt** → [[Les rebelles de la forêt]].
 
 > [!question] L'accueil à l'entrée du jardin (à trancher)
-> Une version précédente mentionnait « **un homme se tient prêt à les accueillir** » à l'entrée du labyrinthe. Est-ce **[[L'architecte|Génos]]** (qui les a déjà reçus à la porte de l'église), ou un **autre PNJ** ? Dis-moi qui c'est et ce qu'il veut, et j'écris ses répliques.
+> Une version précédente mentionnait « **un homme se tient prêt à les accueillir** » à l'entrée du labyrinthe. Est-ce **[[L'architecte (Génos)|Génos]]** (qui les a déjà reçus à la porte de l'église), ou un **autre PNJ** ? Dis-moi qui c'est et ce qu'il veut, et j'écris ses répliques.

@@ -1,5 +1,7 @@
 # Brainstorm — idées
 
+https://app.mindmup.com/map/?id=f38ec512-9ddb-4c64-97db-75487c640d1c
+
 Notes d'idées en vrac, à trier / valider.
 
 https://promptwall.online/image-prompt/img47e8cd5ae363462b82b01ffe0bcca98e

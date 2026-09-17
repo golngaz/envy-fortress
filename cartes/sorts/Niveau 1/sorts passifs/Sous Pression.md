@@ -1,6 +1,8 @@
 ---
 PA: "0"
 joueur: visible
+type: passif
+cible: soi
 ---
 > [!quote] Citation
 > La forteresse vous met à l'épreuve, vous ne pouvez pas flancher, pas aujourd'hui

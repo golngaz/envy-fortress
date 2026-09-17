@@ -22,24 +22,29 @@ flowchart TD
   G6 -->|Action| G7["Sort (-PA) / Attaquer / Potion / Se concentrer (+2 PA)"]
   G6 -->|Action bonus| G11["Shell Control (coûte les 10 points)"]
 
-  G7 --> G12{"L'attaque vise une seule cible ?"}
+  G7 --> G8{"Coût conditionnel annoncé sans avoir le coût plein en PA ?"}
+  G8 -->|"Non, ou le jet accorde la réduction"| G12{"Que vise le sort ou l'attaque ?"}
+  G8 -->|"Oui, et le jet ne l'accorde pas"| G9["Le sort échoue à se lancer : aucun effet, aucun PA perdu, l'action est consommée"]
+  G9 --> H
   G11 --> G12
-  G12 -->|Oui| G13["L'ennemi résout sa compétence de défense (obligatoire en Mode normal)"]
-  G12 -->|Non, AOE| G14["Aucune défense : les cibles ne résolvent pas leur compétence"]
+  G12 -->|"Un seul ennemi"| G13["L'ennemi résout sa compétence de défense, même si le sort ne lui inflige aucun dégât (obligatoire en Mode normal)"]
+  G12 -->|"Plusieurs cibles (AOE)"| G14["Aucune défense : les cibles ne résolvent pas leur compétence"]
+  G12 -->|"Aucun ennemi : soin, renfort, sort sur soi ou sur un allié"| G16["Aucune défense déclenchée"]
   G13 --> G15["Les JdS éventuels du sort restent dus"]
   G14 --> G15
+  G16 --> G15
   G15 --> H["Fin du tour du joueur"]
 
   %% --- Tour Ennemi ---
   F --> I["Ennemi (mêmes étapes de début de tour : effets des jetons puis décompte)"]
   I --> I1["Choisit sa cible : aléatoire en Mode normal, décision du MJ en Mode difficile"]
   I1 --> I2["Lance un dé pour déterminer son attaque s'il en a plusieurs"]
-  I2 --> I3{"Le joueur est touché ?"}
+  I2 --> I6["Le joueur ciblé peut résoudre sa défense, même si l'attaque a raté (et doit lancer les JdS que le sort demande)"]
+  I6 --> I3{"Le joueur est touché ?"}
   I3 -->|Oui| I4["Applique les dégâts, puis pose les jetons d'altération sur la piste de durée (colonne = nombre de tours, ou Permanent)"]
-  I3 -->|Non, bloqué / esquivé / 100% réduit| I5["Pas d'altération, sauf mention contraire du sort"]
-  I4 --> I6["Le joueur ciblé peut résoudre sa défense (ou son JdS si le sort en demande un)"]
-  I5 --> I6
-  I6 --> J["Fin du tour de l'ennemi"]
+  I3 -->|"Non : attaque ratée, bloquée, esquivée ou réduite à 100%"| I5["Pas d'altération, sauf mention contraire du sort"]
+  I4 --> J["Fin du tour de l'ennemi"]
+  I5 --> J
 
   %% --- Fin de tour commune ---
   H --> K{"Tous les cubes de la frise ont été joués ?"}

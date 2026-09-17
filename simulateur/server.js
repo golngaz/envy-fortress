@@ -5,9 +5,9 @@
  *  Sert les fichiers statiques (comme `python -m http.server`) ET expose trois
  *  endpoints d'ÉCRITURE pour l'éditeur de cartes :
  *
- *    POST /api/save-card     body JSON {kind:"sort"|"arme", card:{...}}
- *        → upsert (par `id`) dans data/sorts.json ou data/armes.json
- *    POST /api/delete-card   body JSON {kind:"sort"|"arme", id:"…"}
+ *    POST /api/save-card     body JSON {kind:"sort"|"arme"|"carte-monstre", card:{...}}
+ *        → upsert (par `id`) dans data/sorts.json, armes.json ou cartes-monstres.json
+ *    POST /api/delete-card   body JSON {kind:"sort"|"arme"|"carte-monstre", id:"…"}
  *        → retire l'entrée correspondante du JSON
  *    POST /api/upload-image?name=foo.png   body = octets bruts du fichier
  *        → écrit dans assets/cartes/foo.png
@@ -75,8 +75,16 @@ async function writeJSONFile(fpath, arr) {
   await fsp.writeFile(fpath, JSON.stringify(arr, null, 2) + "\n", "utf-8");
 }
 
+// Trois catalogues : deux côté joueurs (sorts, armes) + un côté monstres
+// (attaques et défenses). Le `kind` d'une requête choisit le fichier cible.
+const FICHIERS_PAR_TYPE = {
+  "sort": "sorts.json",
+  "arme": "armes.json",
+  "carte-monstre": "cartes-monstres.json"
+};
+
 function dataFileFor(kind) {
-  return kind === "sort" ? "sorts.json" : "armes.json";
+  return FICHIERS_PAR_TYPE[kind] || null;
 }
 
 /* --------------------------------------------------------------- endpoints */
@@ -84,7 +92,7 @@ async function saveCard(req, res) {
   const payload = JSON.parse((await readBody(req)).toString("utf-8"));
   const kind = payload.kind;
   const card = payload.card || {};
-  if (kind !== "sort" && kind !== "arme")
+  if (!dataFileFor(kind))
     return sendJSON(res, 400, { ok: false, error: "kind invalide" });
   if (!card.id)
     return sendJSON(res, 400, { ok: false, error: "carte sans id" });
@@ -103,7 +111,7 @@ async function deleteCard(req, res) {
   const payload = JSON.parse((await readBody(req)).toString("utf-8"));
   const kind = payload.kind;
   const cid = payload.id;
-  if (kind !== "sort" && kind !== "arme")
+  if (!dataFileFor(kind))
     return sendJSON(res, 400, { ok: false, error: "kind invalide" });
 
   const fname = dataFileFor(kind);

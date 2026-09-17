@@ -4,13 +4,8 @@
     "nom": "Épée courte usée",
     "provenance": "depart",
     "poids": 8,
-    "niveauMin": 0,
-    "image": "",
     "flavor": "Une lame basique, marquée par le temps. Rien d'exceptionnel, mais fiable.",
-    "table": {
-      "entetes": ["DD 1D6", "Dégâts", "Spécial"],
-      "lignes": [["1+", "Valeur du dé (+FOR)", "—"]]
-    }
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D6</th><th>Dégâts</th><th>Spécial</th></tr></thead>\n  <tbody>\n    <tr><td>1+</td><td>Valeur du dé (+FOR)</td><td>—</td></tr>\n  </tbody>\n</table>"
   },
   {
     "id": "vieux-baton",
@@ -20,10 +15,7 @@
     "niveauMin": 0,
     "image": "",
     "flavor": "Bâton étrange que je possédais déjà lors de mon arrivée dans ce monde.",
-    "table": {
-      "entetes": ["DD 1D4", "Dégâts", "Spécial"],
-      "lignes": [["1+", "Valeur du dé", "+INT en dégât supplémentaire"]]
-    }
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D4</th><th>Dégâts</th><th>Spécial</th></tr></thead>\n  <tbody>\n    <tr><td>1+</td><td>Valeur du dé</td><td>+INT en dégât supplémentaire</td></tr>\n  </tbody>\n</table>"
   },
   {
     "id": "dague-double-tranchant",
@@ -33,15 +25,7 @@
     "niveauMin": 0,
     "image": "",
     "flavor": "Lame noire et tranchante. Fragile, mais redoutable entre de bonnes mains.",
-    "table": {
-      "entetes": ["DD 1D4(+VIT)", "Dégâts", "Spécial"],
-      "lignes": [
-        ["2", "Valeur du dé", "—"],
-        ["3+", "Valeur du dé", "+2 dégâts"],
-        ["4", "Valeur du dé", "+3 dégâts"],
-        ["Succès critique", "Valeur du dé (+FOR)", "+5 dégâts"]
-      ]
-    }
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D4(+VIT)</th><th>Dégâts</th><th>Spécial</th></tr></thead>\n  <tbody>\n    <tr><td>2</td><td>Valeur du dé</td><td>—</td></tr>\n    <tr><td>3+</td><td>Valeur du dé</td><td>+2 dégâts</td></tr>\n    <tr><td>4</td><td>Valeur du dé</td><td>+3 dégâts</td></tr>\n    <tr><td>Succès critique</td><td>Valeur du dé (+FOR)</td><td>+5 dégâts</td></tr>\n  </tbody>\n</table>"
   },
   {
     "id": "lame-vibrante",
@@ -51,12 +35,6 @@
     "niveauMin": 0,
     "image": "",
     "flavor": "Une arme fine parcourue de légères pulsations. Elle émet un bourdonnement discret quand on la saisit.",
-    "table": {
-      "entetes": ["DD 1D4", "Dégâts", "Spécial", "Spécial 2"],
-      "lignes": [
-        ["1+", "Valeur du dé", "Ignore la réduction de dégât éventuelle", "—"],
-        ["2+", "Valeur du dé (+FOR)", "Ignore la réduction de dégât éventuelle", "Ignore la défense ennemie"]
-      ]
-    }
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D4</th><th>Dégâts</th><th>Spécial</th><th>Spécial 2</th></tr></thead>\n  <tbody>\n    <tr><td>1+</td><td>Valeur du dé</td><td>Ignore la réduction de dégât éventuelle</td><td>—</td></tr>\n    <tr><td>2+</td><td>Valeur du dé (+FOR)</td><td>Ignore la réduction de dégât éventuelle</td><td>Ignore la défense ennemie</td></tr>\n  </tbody>\n</table>"
   }
 ]

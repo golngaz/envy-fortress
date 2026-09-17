@@ -157,6 +157,53 @@ window.Store = (function () {
   function setResolution(res) { state.resolution = res; save(); }
   function clearResolution() { state.resolution = null; save(); }
 
+  /* ----- application d'une résolution -----
+   *  Les PA ne sont JAMAIS décomptés automatiquement à la déclaration d'un sort :
+   *  leur coût réel dépend du jet fait à la table. Tout se saisit ici, à la main,
+   *  une fois l'action résolue. */
+
+  /**
+   * Applique les pertes saisies dans le bloc « Résoudre ».
+   * `pertes` : liste de { id, pv, pa } — un nombre POSITIF fait perdre, un nombre
+   * NÉGATIF fait gagner (soin, regain de PA). Les PV restent bornés par PV max,
+   * les PA et les PV ne descendent jamais sous 0.
+   * Retourne les mouvements réellement appliqués (après bornage), pour le journal.
+   */
+  function appliquerPertes(pertes) {
+    const mouvements = [];
+
+    (pertes || []).forEach(function (perte) {
+      const combattant = find(perte.id);
+
+      if (!combattant) return;
+
+      const pointsDeVieDemandes = perte.pv || 0;
+      const pointsDActionDemandes = perte.pa || 0;
+
+      if (!pointsDeVieDemandes && !pointsDActionDemandes) return;
+
+      const mouvement = { nom: combattant.name, pv: 0, pa: 0 };
+
+      if (pointsDeVieDemandes) {
+        const pointsDeVieAvant = combattant.pv || 0;
+        const pointsDeVieVises = pointsDeVieAvant - pointsDeVieDemandes;
+        combattant.pv = Math.max(0, Math.min(combattant.pvMax, pointsDeVieVises));
+        mouvement.pv = pointsDeVieAvant - combattant.pv;
+      }
+
+      if (pointsDActionDemandes) {
+        const pointsDActionAvant = combattant.pa || 0;
+        combattant.pa = Math.max(0, pointsDActionAvant - pointsDActionDemandes);
+        mouvement.pa = pointsDActionAvant - combattant.pa;
+      }
+
+      mouvements.push(mouvement);
+    });
+
+    save();
+    return mouvements;
+  }
+
   /* ----- roue / frise de priorité (délègue à js/wheel.js) ----- */
   let _engine = null;
   function engine() { if (!_engine) _engine = Wheel.createEngine(); return _engine; }
@@ -271,6 +318,45 @@ window.Store = (function () {
     save();
   }
 
+  /* ----- combats pré-enregistrés (data/combats.js) ----- */
+
+  /** Complète une fiche de monstre qui ne référence qu'un preset du bestiaire. */
+  function depuisBestiaire(fiche) {
+    const preset = (window.DB.monstres || []).find(monstre => monstre.id === fiche.monstreId);
+
+    if (!preset) return fiche;
+
+    const complet = JSON.parse(JSON.stringify(preset));
+    delete complet.id;
+    complet.kind = "monstre";
+    complet.name = fiche.name || preset.nom;
+    delete complet.nom;
+    // ce que la fiche du combat précise l'emporte sur le bestiaire
+    Object.keys(fiche).forEach(champ => {
+      if (champ !== "monstreId" && champ !== "name") complet[champ] = fiche[champ];
+    });
+    return complet;
+  }
+
+  /** Charge un combat pré-enregistré : REMPLACE l'état courant par des fiches neuves. */
+  function loadCombatPreset(combatId) {
+    const combat = (window.DB.combats || []).find(entree => entree.id === combatId);
+
+    if (!combat) return null;
+
+    clearAll();
+    (combat.combattants || []).forEach(fiche => {
+      let combattant = JSON.parse(JSON.stringify(fiche));
+
+      if (combattant.monstreId) combattant = depuisBestiaire(combattant);
+
+      addCombatant(combattant);
+    });
+    (combat.notes || []).slice().reverse().forEach(note => log("ℹ️ " + note));
+    log("⚔️ Combat chargé : " + combat.nom + (combat.lieu ? " — " + combat.lieu : "") + ".");
+    return combat;
+  }
+
   /* ----- bibliothèque (modèles réutilisables) ----- */
   function saveLib() {
     try { localStorage.setItem(LIBKEY, JSON.stringify(lib)); } catch (e) {}
@@ -324,8 +410,9 @@ window.Store = (function () {
     statsOf, deriveOf,
     addCombatant, updateCombatant, removeCombatant, find, duplicate,
     addToken, shiftTokens,
-    setChooser, clearChooser, setResolution, clearResolution,
+    setChooser, clearChooser, setResolution, clearResolution, appliquerPertes,
     nextTurn, nudge, resetWheel, toggleBlocked, flechePos, log, clearAll,
+    loadCombatPreset,
     getLibrary, saveToLibrary, removeFromLibrary, addFromLibrary,
     exportJSON, importJSON
   };

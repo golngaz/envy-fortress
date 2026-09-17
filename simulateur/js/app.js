@@ -9,10 +9,8 @@
   const esc = s => String(s == null ? "" : s)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const num = (v, f) => { const n = parseInt(v, 10); return isNaN(n) ? f : n; };
-  const parsePA = txt => { const m = String(txt == null ? "" : txt).match(/-?\d+/); return m ? Math.max(0, parseInt(m[0], 10)) : 0; };
 
   let editId = null;        // id du combattant en cours d'édition (modale), sinon null
-  let mobAtkRows = [];      // tampon des lignes d'attaque (modale monstre)
   const expandedPassifs = new Set(); // fiches PJ dont le passif de classe est déplié
   let lastResSig = null;             // signature de la zone de résolution (anti-rebuild)
 
@@ -105,10 +103,11 @@
         <span>🛡️ ${def?esc(def):'—'}</span>
         <span>🎮 ${sh?esc(sh):'—'}</span></div>`;
     }
-    const atk = (c.attaques||[]).map(a => esc(a.nom)).join(", ") || "—";
+    const attaques = attaquesDuMonstre(c).map(carte => esc(carte.nom)).join(", ") || "—";
+    const defense = defenseDuMonstre(c);
     return `<div class="equip-sum">
-      <span>⚔️ ${atk}</span>
-      <span>🛡️ ${c.defense?esc(c.defense.nom):'—'}</span></div>
+      <span>⚔️ ${attaques}</span>
+      <span>🛡️ ${defense?esc(defense.nom):'—'}</span></div>
       ${c.passif?`<div class="mob-passif">★ Passif : ${esc(c.passif)}</div>`:''}`;
   }
 
@@ -124,8 +123,8 @@
         <button class="ch-cancel">✕</button></div>`;
     }
     if (ch.type === "mob-atk") {
-      const list = c.attaques || [];
-      if (!list.length) return `<div class="chooser">Aucune attaque définie. <b>⚙</b> pour en ajouter.<button class="ch-cancel">✕</button></div>`;
+      const list = attaquesDuMonstre(c);
+      if (!list.length) return `<div class="chooser">Aucune carte d'attaque. <b>⚙</b> pour en équiper.<button class="ch-cancel">✕</button></div>`;
       return `<div class="chooser"><span class="ch-h">Choisir une attaque :</span>
         ${list.map((a,i) => `<button class="ch-mobatk" data-id="${c.id}" data-i="${i}">${esc(a.nom)}</button>`).join("")}
         <button class="ch-dice" data-id="${c.id}" title="Tirage aléatoire">🎲 hasard</button>
@@ -233,8 +232,15 @@
       const s = sortById(ref); return s ? Cards.sortCard(s) : msgCard("Aucun sort équipé");
     }
     if (cardType === "arme") { const a = armeById(ref); return a ? Cards.armeCard(a) : msgCard("Aucune arme équipée"); }
-    if (cardType === "mob-atk") { const e = (owner.attaques||[])[ref]; return e ? Cards.mobCard(e, "attaque") : msgCard("—"); }
-    if (cardType === "mob-def") { return owner.defense ? Cards.mobCard(owner.defense, "defense") : msgCard("Pas de défense"); }
+    if (cardType === "mob-atk") {
+      const carte = attaquesDuMonstre(owner)[ref];
+      return carte ? Cards.mobCard(carte, "attaque") : msgCard("—");
+    }
+
+    if (cardType === "mob-def") {
+      const carte = defenseDuMonstre(owner);
+      return carte ? Cards.mobCard(carte, "defense") : msgCard("Pas de défense");
+    }
     return msgCard("—");
   }
   function msgCard(txt) {
@@ -247,7 +253,8 @@
       const s = sortById(id);
       return s ? Cards.sortCard(s) : msgCard(esc(t.name) + " : pas de défense équipée");
     }
-    return t.defense ? Cards.mobCard(t.defense, "defense") : msgCard(esc(t.name) + " : pas de défense");
+    const defense = defenseDuMonstre(t);
+    return defense ? Cards.mobCard(defense, "defense") : msgCard(esc(t.name) + " : pas de défense");
   }
 
   /** Signature de l'état de résolution : si elle n'a pas changé, on ne reconstruit
@@ -272,6 +279,48 @@
     return parts.join("§");
   }
 
+  /* ---- bloc « Résoudre » : on note à la main ce que l'action a réellement coûté.
+   *      Rien n'est déduit automatiquement (ni PV, ni PA) : à la table, le coût
+   *      d'un sort comme ses dégâts dépendent du jet. ---- */
+
+  /** Une ligne de saisie (PV / PA) pour un combattant impliqué dans l'action. */
+  function ligneDePertes(combattant, role) {
+    return `
+      <div class="res-loss-row">
+        <span class="res-loss-name">${esc(combattant.name)} <em>${esc(role)}</em></span>
+        <label class="res-loss-field">PV
+          <input class="res-loss" type="number" step="1" placeholder="0"
+                 data-id="${combattant.id}" data-champ="pv"
+                 title="PV perdus par ${esc(combattant.name)} (un nombre négatif en fait gagner)"/>
+        </label>
+        <label class="res-loss-field">PA
+          <input class="res-loss" type="number" step="1" placeholder="0"
+                 data-id="${combattant.id}" data-champ="pa"
+                 title="PA perdus par ${esc(combattant.name)} (un nombre négatif en fait gagner)"/>
+        </label>
+      </div>`;
+  }
+
+  /** Formulaire complet : l'acteur, puis chaque cible. Tous les champs sont facultatifs. */
+  function blocDeResolution(acteur, resolution) {
+    const typesDeDefense = ["defense", "mob-def"];
+    let roleDeLActeur = "attaquant";
+
+    if (typesDeDefense.indexOf(resolution.cardType) >= 0) roleDeLActeur = "défenseur";
+
+    const cibles = (resolution.targets || []).map(Store.find).filter(Boolean)
+      .filter(cible => cible.id !== acteur.id);
+    const lignes = [ligneDePertes(acteur, roleDeLActeur)]
+      .concat(cibles.map(cible => ligneDePertes(cible, "cible")));
+
+    return `
+      <div class="res-apply">
+        <div class="res-cap">Résoudre — PV et PA réellement perdus (facultatif ; un nombre négatif en fait gagner)</div>
+        <div class="res-losses">${lignes.join("")}</div>
+        <button id="res-apply" class="btn primary">✅ Résoudre</button>
+      </div>`;
+  }
+
   function renderResolution() {
     const zone = $("#reszone");
     const r = Store.get().resolution;
@@ -283,6 +332,11 @@
     const attacker = Store.find(r.attackerId);
     if (!attacker) { Store.clearResolution(); zone.innerHTML = ""; return; }
 
+    // le formulaire n'apparaît qu'une fois la ou les cibles choisies
+    let blocResoudre = "";
+
+    if (!r.needTarget) blocResoudre = blocDeResolution(attacker, r);
+
     zone.innerHTML = `
       <div class="res-head">
         <span class="res-title">Résolution — <b>${esc(attacker.name)}</b></span>
@@ -292,7 +346,8 @@
         <div class="res-side attacker"><div class="res-cap">Attaquant · ${esc(attacker.name)}</div><div class="res-slot" id="res-atk-card"></div></div>
         <div class="res-arrow">⚔️ ➜ 🛡️</div>
         <div class="res-side target" id="res-target-side"></div>
-      </div>`;
+      </div>
+      ${blocResoudre}`;
 
     // carte attaquant
     $("#res-atk-card").appendChild(buildCardEl(attacker, r.cardType, r.cardId));
@@ -320,10 +375,18 @@
       tb.appendChild(none);
     } else {
       const tgts = (r.targets || []).map(Store.find).filter(Boolean);
+      // Règle (cf. gameplay/Combat.md) : la défense se déclenche selon la CIBLE.
+      // Un sort de zone n'en déclenche aucune ; un sort qui ne vise pas un
+      // adversaire (soin, renfort, sort sur soi) non plus.
+      const acteurSeDefend = ["defense", "mob-def"].indexOf(r.cardType) >= 0;
+
       if (!tgts.length) {
         tside.innerHTML = `<div class="res-cap">Aucune cible</div>`;
+      } else if (r.aoe) {
+        tside.innerHTML = `<div class="res-cap">💥 AOE — ${tgts.map(t=>esc(t.name)).join(", ")}</div>`;
+        tside.appendChild(msgCard("Sort de zone : aucune cible ne résout sa compétence de défense. Les JdS éventuels du sort restent dus."));
       } else {
-        tside.innerHTML = `<div class="res-cap">${r.aoe?'💥 AOE — ':''}Défense de ${tgts.map(t=>esc(t.name)).join(", ")}</div><div class="res-defs" id="res-defs"></div>`;
+        tside.innerHTML = `<div class="res-cap">Défense de ${tgts.map(t=>esc(t.name)).join(", ")}</div><div class="res-defs" id="res-defs"></div>`;
         const dd = $("#res-defs");
         tgts.forEach(t => {
           const wrap = document.createElement("div");
@@ -331,7 +394,14 @@
           const cap = document.createElement("div");
           cap.className = "res-def-name"; cap.textContent = t.name + (t.kind==='pj'?' (PJ)':' (PNJ)');
           wrap.appendChild(cap);
-          wrap.appendChild(targetDefenseEl(t));
+          const viseUnAdversaire = t.kind !== attacker.kind;
+
+          if (acteurSeDefend || viseUnAdversaire) {
+            wrap.appendChild(targetDefenseEl(t));
+          } else {
+            wrap.appendChild(msgCard(t.name + " est du camp du lanceur : aucune défense déclenchée."));
+          }
+
           dd.appendChild(wrap);
         });
       }
@@ -669,12 +739,13 @@
       if (t.classList.contains("ch-sort")) { castSort(Store.find(t.dataset.id), t.dataset.sort); return; }
       if (t.classList.contains("ch-mobatk")) { mobAttack(Store.find(t.dataset.id), num(t.dataset.i,0)); return; }
       if (t.classList.contains("ch-dice")) {
-        const c = Store.find(t.dataset.id); const n = (c.attaques||[]).length;
+        const c = Store.find(t.dataset.id); const n = attaquesDuMonstre(c).length;
         if (n) mobAttack(c, Math.floor(Math.random()*n)); return;
       }
 
       // résolution : cibles
       if (t.id === "res-clear") { Store.clearResolution(); renderCombat(); return; }
+      if (t.id === "res-apply") { resoudreAction(); return; }
       if (t.classList.contains("tgt-btn")) { chooseTarget(t); return; }
 
       // ordre / frise : sélectionner une entrée
@@ -725,19 +796,64 @@
     }
   }
 
+  /** Déclare un sort. Les PA ne sont PAS décomptés ici : leur coût réel dépend du
+   *  jet fait à la table — il se saisit dans le bloc « Résoudre » une fois l'action
+   *  jouée. On se contente de rappeler le coût affiché sur la carte. */
   function castSort(c, sortId) {
     const s = sortById(sortId); if (!c || !s) return;
-    const cost = parsePA(s.pa);
-    c.pa = Math.max(0, (c.pa||0) - cost);
     Store.clearChooser();
     Store.setResolution({ attackerId: c.id, cardType: "sort", cardId: sortId, targets: [], needTarget: true });
-    Store.log(`${c.name} lance ${s.nom} (−${cost} PA → ${c.pa}).`);
+    Store.log(`${c.name} lance ${s.nom} (coût annoncé : ${s.pa} PA — à saisir à la résolution).`);
+    renderCombat();
+  }
+
+  /** Phrase de journal pour un mouvement de ressources ({ nom, pv, pa } signés). */
+  function phraseDeMouvement(mouvement) {
+    const morceaux = [];
+
+    if (mouvement.pv > 0) morceaux.push("perd " + mouvement.pv + " PV");
+
+    if (mouvement.pv < 0) morceaux.push("gagne " + (-mouvement.pv) + " PV");
+
+    if (mouvement.pa > 0) morceaux.push("perd " + mouvement.pa + " PA");
+
+    if (mouvement.pa < 0) morceaux.push("gagne " + (-mouvement.pa) + " PA");
+
+    return mouvement.nom + " " + morceaux.join(" et ");
+  }
+
+  /** Lit le bloc « Résoudre », applique les PV/PA saisis puis referme la zone. */
+  function resoudreAction() {
+    const champs = $$("#reszone .res-loss");
+    const pertesParCombattant = {};
+
+    champs.forEach(champ => {
+      const valeur = parseInt(champ.value, 10);
+
+      if (isNaN(valeur) || valeur === 0) return;
+
+      const identifiant = champ.dataset.id;
+
+      if (!pertesParCombattant[identifiant]) pertesParCombattant[identifiant] = { id: identifiant, pv: 0, pa: 0 };
+
+      pertesParCombattant[identifiant][champ.dataset.champ] = valeur;
+    });
+
+    const mouvements = Store.appliquerPertes(Object.keys(pertesParCombattant).map(identifiant => pertesParCombattant[identifiant]));
+
+    if (!mouvements.length) {
+      Store.log("Action résolue (aucune perte saisie).");
+    } else {
+      Store.log("Résolution — " + mouvements.map(phraseDeMouvement).join(" · ") + ".");
+    }
+
+    Store.clearResolution();
     renderCombat();
   }
 
   function mobAttack(c, i) {
     if (!c) return;
-    const a = (c.attaques||[])[i]; if (!a) return;
+    const a = attaquesDuMonstre(c)[i]; if (!a) return;
     Store.clearChooser();
     Store.setResolution({ attackerId: c.id, cardType: "mob-atk", cardId: i, targets: [], needTarget: true });
     Store.log(`${c.name} prépare : ${a.nom}.`);
@@ -781,40 +897,214 @@
     renderCombat();
   }
 
+  /* ===================================================== Sélecteurs de cartes
+   *  Tout ce qui s'équipe est une CARTE, choisie de la même façon partout :
+   *  un autocomplete qui, une fois validé, APPLIQUE la carte (on ne saisit
+   *  jamais d'effets à la main). Vaut pour les sorts / arme / défense / Shell
+   *  d'un PJ comme pour les attaques et la défense d'un monstre.
+   * ------------------------------------------------------------------------ */
+
+  /** Cartes équipables par un PJ (les sorts « jouables »). */
+  function catalogueSorts() {
+    return (window.DB.sorts || []).filter(carte => ["attaque", "soin", "utilitaire", "passif"].indexOf(carte.type) >= 0);
+  }
+  function catalogueArmes() { return window.DB.armes || []; }
+  function catalogueDefenses() { return (window.DB.sorts || []).filter(carte => carte.type === "defense"); }
+  function catalogueShell() { return (window.DB.sorts || []).filter(carte => carte.type === "shell"); }
+  /** Cartes de monstres : attaques d'un côté, défenses de l'autre. */
+  function catalogueAttaquesDeMonstre() {
+    return (window.DB.cartesMonstres || []).filter(carte => carte.type !== "defense");
+  }
+  function catalogueDefensesDeMonstre() {
+    return (window.DB.cartesMonstres || []).filter(carte => carte.type === "defense");
+  }
+
+  const CHAMPS_DE_CARTES = {
+    sorts: { catalogue: catalogueSorts, multiple: true, maximum: 6, datalist: "dl-cartes-sorts", invite: "🔎 ajouter un sort…" },
+    arme: { catalogue: catalogueArmes, multiple: false, datalist: "dl-cartes-armes", invite: "🔎 choisir une arme…" },
+    defense: { catalogue: catalogueDefenses, multiple: false, datalist: "dl-cartes-defenses", invite: "🔎 choisir une défense…" },
+    shell: { catalogue: catalogueShell, multiple: false, datalist: "dl-cartes-shell", invite: "🔎 choisir un Shell Control…" },
+    mobAttaques: { catalogue: catalogueAttaquesDeMonstre, multiple: true, maximum: 12, datalist: "dl-cartes-mob-atk", invite: "🔎 ajouter une attaque…" },
+    mobDefense: { catalogue: catalogueDefensesDeMonstre, multiple: false, datalist: "dl-cartes-mob-def", invite: "🔎 choisir une défense…" }
+  };
+
+  // ids sélectionnés dans la modale (listes pour les champs multiples)
+  let selectionDeCartes = { sorts: [], arme: null, defense: null, shell: null, mobAttaques: [], mobDefense: null };
+
+  function videSelectionDeCartes() {
+    selectionDeCartes = { sorts: [], arme: null, defense: null, shell: null, mobAttaques: [], mobDefense: null };
+  }
+
+  /** Compare deux textes sans tenir compte de la casse, des accents ni des espaces. */
+  function normaliser(valeur) {
+    return String(valeur == null ? "" : valeur).toLowerCase()
+      .normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/\s+/g, " ").trim();
+  }
+  /** Version sans aucune espace — pour comparer des dés (« 1D20 (+CTRL) »). */
+  function normaliserSansEspace(valeur) {
+    return normaliser(valeur).replace(/\s/g, "");
+  }
+
+  /** Retrouve une carte du catalogue d'un champ, par nom ou par id. */
+  function carteDuChamp(nomDuChamp, recherche) {
+    const cible = normaliser(recherche);
+
+    if (!cible) return null;
+
+    const catalogue = CHAMPS_DE_CARTES[nomDuChamp].catalogue();
+    const correspondanceExacte = catalogue.find(carte =>
+      normaliser(carte.nom) === cible || normaliser(carte.id) === cible);
+
+    if (correspondanceExacte) return correspondanceExacte;
+
+    // Filet de sécurité : une saisie partielle — ou le détail (dé, coût) qu'un
+    // navigateur aurait inséré à la place du nom — n'est acceptée que si elle ne
+    // désigne QU'UNE seule carte ; ambiguë, on refuse plutôt que de deviner.
+    const cibleSansEspace = normaliserSansEspace(recherche);
+    const candidats = catalogue.filter(carte =>
+      normaliser(carte.nom).indexOf(cible) >= 0 ||
+      normaliserSansEspace(carte.de) === cibleSansEspace ||
+      normaliserSansEspace(detailDeCarte(carte)) === cibleSansEspace);
+
+    if (candidats.length === 1) return candidats[0];
+
+    return null;
+  }
+
+  /** Libellé court affiché sur la pastille d'une carte équipée. */
+  function detailDeCarte(carte) {
+    const details = [];
+
+    if (carte.pa) details.push(esc(carte.pa) + " PA");
+
+    if (carte.de) details.push(esc(carte.de));
+
+    if (carte.provenance) details.push(esc(carte.provenance));
+
+    return details.join(" · ");
+  }
+
+  /** (Re)dessine un sélecteur : son autocomplete + les cartes déjà choisies. */
+  function renderSelecteurDeCartes(conteneur) {
+    const nomDuChamp = conteneur.dataset.champ;
+    const champ = CHAMPS_DE_CARTES[nomDuChamp];
+    const valeur = selectionDeCartes[nomDuChamp];
+    const identifiants = champ.multiple ? (valeur || []) : (valeur ? [valeur] : []);
+    const pastilles = identifiants.map(identifiant => {
+      const carte = champ.catalogue().find(entree => entree.id === identifiant);
+      const nom = carte ? carte.nom : identifiant + " (carte introuvable)";
+      const detail = carte ? detailDeCarte(carte) : "";
+      return `<span class="cp-chip${carte ? "" : " manquante"}">
+        <b>${esc(nom)}</b>${detail ? ` <em>${detail}</em>` : ""}
+        <button type="button" class="cp-remove" data-champ="${nomDuChamp}" data-carte="${esc(identifiant)}" title="Retirer">✕</button>
+      </span>`;
+    }).join("");
+
+    conteneur.innerHTML = `
+      <input class="cp-input" data-champ="${nomDuChamp}" list="${champ.datalist}" placeholder="${champ.invite}"/>
+      <div class="cp-chips">${pastilles || `<span class="cp-vide">— aucune carte —</span>`}</div>`;
+  }
+
+  function renderTousLesSelecteurs() {
+    $$(".carte-picker").forEach(renderSelecteurDeCartes);
+  }
+
+  /** Remplit les listes d'autocomplétion de tous les champs. */
+  function remplirListesDeCartes() {
+    Object.keys(CHAMPS_DE_CARTES).forEach(nomDuChamp => {
+      const liste = $("#" + CHAMPS_DE_CARTES[nomDuChamp].datalist);
+
+      if (!liste) return;
+
+      // UNIQUEMENT `value`, sans contenu ni `label` : selon les navigateurs, un
+      // texte d'option peut être inséré à la place de la valeur — on se retrouvait
+      // avec le dé (« 1D10(+INT) ») dans le champ au lieu du nom de la carte.
+      liste.innerHTML = CHAMPS_DE_CARTES[nomDuChamp].catalogue()
+        .map(carte => `<option value="${esc(carte.nom)}"></option>`).join("");
+    });
+  }
+
+  /** Applique la carte saisie dans un autocomplete. */
+  function appliquerCarteSaisie(saisie) {
+    const nomDuChamp = saisie.dataset.champ;
+    const champ = CHAMPS_DE_CARTES[nomDuChamp];
+    const carte = carteDuChamp(nomDuChamp, saisie.value);
+
+    if (!carte) {
+      alert("Aucune carte « " + saisie.value + " » dans ce catalogue.\n" +
+        "Crée-la d'abord dans l'onglet Éditeur.");
+      saisie.value = "";
+      return;
+    }
+
+    if (!champ.multiple) {
+      selectionDeCartes[nomDuChamp] = carte.id;
+    } else {
+      const dejaChoisies = selectionDeCartes[nomDuChamp];
+
+      if (dejaChoisies.indexOf(carte.id) >= 0) {
+        saisie.value = "";
+        return;
+      }
+
+      if (dejaChoisies.length >= champ.maximum) {
+        alert(champ.maximum + " cartes maximum sur ce champ.");
+        saisie.value = "";
+        return;
+      }
+
+      dejaChoisies.push(carte.id);
+    }
+
+    renderTousLesSelecteurs();
+    rafraichirApercuDeModale();
+  }
+
+  function retirerCarteChoisie(bouton) {
+    const nomDuChamp = bouton.dataset.champ;
+
+    if (CHAMPS_DE_CARTES[nomDuChamp].multiple) {
+      selectionDeCartes[nomDuChamp] = selectionDeCartes[nomDuChamp].filter(identifiant => identifiant !== bouton.dataset.carte);
+    } else {
+      selectionDeCartes[nomDuChamp] = null;
+    }
+
+    renderTousLesSelecteurs();
+    rafraichirApercuDeModale();
+  }
+
+  function rafraichirApercuDeModale() {
+    if (!$("#pane-pj").classList.contains("hidden")) previewPJ();
+    else previewMob();
+  }
+
+  /* ---- résolution des cartes portées par un monstre en jeu ----
+   *  `c.attaques` contient des ids de cartes ; l'ancien format (objets décrits
+   *  à la main) reste lu tel quel pour les combats déjà enregistrés. */
+  function carteMonstreById(identifiant) {
+    return (window.DB.cartesMonstres || []).find(carte => carte.id === identifiant) || null;
+  }
+  function attaquesDuMonstre(combattant) {
+    return (combattant.attaques || [])
+      .map(entree => (typeof entree === "string") ? carteMonstreById(entree) : entree)
+      .filter(Boolean);
+  }
+  function defenseDuMonstre(combattant) {
+    const defense = combattant.defense;
+
+    if (!defense) return null;
+
+    return (typeof defense === "string") ? carteMonstreById(defense) : defense;
+  }
+
   /* ============================================================ Modale add/edit */
   function fillSelectClasses() {
     $("#pj-classe").innerHTML = (window.DB.classes||[]).map(k => `<option value="${k.id}">${esc(k.nom)}</option>`).join("");
-    $("#pj-arme").innerHTML = `<option value="">— aucune —</option>` +
-      (window.DB.armes||[]).map(a => `<option value="${a.id}">${esc(a.nom)}</option>`).join("");
-    $("#pj-defense").innerHTML = `<option value="">— aucun —</option>` +
-      (window.DB.sorts||[]).filter(s=>s.type==="defense").map(s => `<option value="${s.id}">${esc(s.nom)}</option>`).join("");
-    $("#pj-shell").innerHTML = `<option value="">— aucun —</option>` +
-      (window.DB.sorts||[]).filter(s=>s.type==="shell").map(s => `<option value="${s.id}">${esc(s.nom)}</option>`).join("");
-    $("#pj-sorts").innerHTML = (window.DB.sorts||[])
-      .filter(s => ["attaque","soin","utilitaire","passif"].indexOf(s.type) >= 0)
-      .map(s => `<label class="spell-check"><input type="checkbox" value="${s.id}"/> <span>${esc(s.nom)} <em>${esc(s.pa)} PA · ${Cards.TYPE_LABEL[s.type]||s.type}</em></span></label>`).join("");
     $("#mob-preset").innerHTML = `<option value="">— vierge —</option>` +
       (window.DB.monstres||[]).map(m => `<option value="${m.id}">${esc(m.nom)}</option>`).join("");
-    fillDatalists();
-  }
-
-  /** Listes d'autocomplétion : sorts+armes (attaques) et défenses. */
-  function fillDatalists() {
-    const opt = arr => arr.map(x => `<option value="${esc(x.nom)}"></option>`).join("");
-    const dlSA = $("#dl-sorts-armes"), dlDef = $("#dl-defenses");
-    if (dlSA) dlSA.innerHTML = opt(window.DB.sorts||[]) + opt(window.DB.armes||[]);
-    if (dlDef) dlDef.innerHTML = opt((window.DB.sorts||[]).filter(s => s.type === "defense"));
-  }
-
-  /** Cherche un sort OU une arme par nom (insensible à la casse). */
-  function findByName(name) {
-    const n = (name||"").trim().toLowerCase(); if (!n) return null;
-    return (window.DB.sorts||[]).concat(window.DB.armes||[])
-      .find(x => (x.nom||"").toLowerCase() === n) || null;
-  }
-  function tableSummary(t) {
-    if (!t || !t.lignes) return "";
-    return t.lignes.map(l => l.filter(c => c && c !== "—").join(" : ")).filter(Boolean).join(" / ");
+    remplirListesDeCartes();
+    renderTousLesSelecteurs();
   }
 
   function bindAddForms() {
@@ -825,52 +1115,27 @@
 
     ["pj-classe","pj-level","pj-con","pj-for","pj-vit","pj-ctrl","pj-int","pj-vol"]
       .forEach(idn => $("#"+idn).addEventListener("input", previewPJ));
-    $("#pj-sorts").addEventListener("change", limitSorts);
-    $("#pj-sorts-filter").addEventListener("input", filterSorts);
-    $("#pj-sorts-filter").addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); });
 
     $("#mob-preset").addEventListener("change", () => loadPreset($("#mob-preset").value));
     ["mob-level","mob-con","mob-for","mob-vit","mob-ctrl","mob-int","mob-vol"]
       .forEach(idn => $("#"+idn).addEventListener("input", previewMob));
-    $("#mob-add-atk").addEventListener("click", () => { mobAtkRows.push({nom:"",de:"",desc:""}); renderMobAtkRows(); });
-    $("#mob-import-atk-btn").addEventListener("click", importMobAttack);
-    $("#mob-import-atk").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); importMobAttack(); } });
-    $("#mob-import-def-btn").addEventListener("click", importMobDefense);
-    $("#mob-import-def").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); importMobDefense(); } });
+
+    // sélecteurs de cartes (même comportement dans les deux formulaires)
+    $("#modal-backdrop").addEventListener("change", evenement => {
+      if (evenement.target.classList.contains("cp-input")) appliquerCarteSaisie(evenement.target);
+    });
+    $("#modal-backdrop").addEventListener("keydown", evenement => {
+      if (evenement.target.classList.contains("cp-input") && evenement.key === "Enter") {
+        evenement.preventDefault();
+        appliquerCarteSaisie(evenement.target);
+      }
+    });
+    $("#modal-backdrop").addEventListener("click", evenement => {
+      if (evenement.target.classList.contains("cp-remove")) retirerCarteChoisie(evenement.target);
+    });
 
     $("#form-pj").addEventListener("submit", e => { e.preventDefault(); submitPJ(); });
     $("#form-mob").addEventListener("submit", e => { e.preventDefault(); submitMob(); });
-  }
-
-  function limitSorts() {
-    const checked = $$("#pj-sorts input:checked");
-    if (checked.length > 6) { checked[checked.length-1].checked = false; alert("6 sorts maximum."); }
-  }
-  function filterSorts() {
-    const q = $("#pj-sorts-filter").value.toLowerCase();
-    $$("#pj-sorts .spell-check").forEach(l => {
-      l.style.display = l.textContent.toLowerCase().indexOf(q) >= 0 ? "" : "none";
-    });
-  }
-
-  /* ---- import autocomplete (monstre) ---- */
-  function importMobAttack() {
-    const inp = $("#mob-import-atk"), it = findByName(inp.value);
-    if (!it) { alert("Sort/arme introuvable : « " + inp.value + " »"); return; }
-    mobAtkRows.push({
-      nom: it.nom, de: it.de || "",
-      desc: it.desc || tableSummary(it.table) || "",
-      table: it.table
-    });
-    inp.value = ""; renderMobAtkRows();
-  }
-  function importMobDefense() {
-    const inp = $("#mob-import-def"), it = findByName(inp.value);
-    if (!it) { alert("Sort introuvable : « " + inp.value + " »"); return; }
-    $("#mob-def-nom").value = it.nom;
-    $("#mob-def-de").value = it.de || "";
-    $("#mob-def-eff").value = it.desc || tableSummary(it.table) || "";
-    inp.value = ""; previewMob();
   }
 
   function openModal(which, prefill) {
@@ -885,57 +1150,49 @@
   function closeModal() { $("#modal-backdrop").classList.remove("open"); editId = null; $("#modal-title").textContent = ""; }
 
   function resetPJForm() {
-    $("#pj-name").value=""; $("#pj-level").value=1; $("#pj-classe").selectedIndex=0; $("#pj-arme").value="";
-    $("#pj-defense").value=""; $("#pj-shell").value="";
+    $("#pj-name").value=""; $("#pj-level").value=1; $("#pj-classe").selectedIndex=0;
     ["con","for","vit","ctrl","int","vol"].forEach(s=>$("#pj-"+s).value=0);
-    $$("#pj-sorts input").forEach(i=>i.checked=false);
+    videSelectionDeCartes();
+    renderTousLesSelecteurs();
   }
   function resetMobForm() {
     $("#mob-preset").value=""; $("#mob-name").value=""; $("#mob-level").value=1;
     ["con","for","vit","ctrl","int","vol"].forEach(s=>$("#mob-"+s).value=0);
-    $("#mob-passif").value=""; $("#mob-def-nom").value=""; $("#mob-def-de").value=""; $("#mob-def-eff").value="";
-    mobAtkRows = []; renderMobAtkRows();
+    $("#mob-passif").value="";
+    videSelectionDeCartes();
+    renderTousLesSelecteurs();
   }
 
+  /** Preset du bestiaire : stats, passif, et les CARTES qu'il porte. */
   function loadPreset(id) {
-    const m = (window.DB.monstres||[]).find(x => x.id === id); if (!m) return;
-    $("#mob-name").value = m.nom; $("#mob-level").value = m.level||1;
-    Rules.STATS.forEach(s => $("#mob-"+s.toLowerCase()).value = m.stats[s]||0);
-    $("#mob-passif").value = m.passif || "";
-    const def = m.defense || {};
-    $("#mob-def-nom").value = def.nom||""; $("#mob-def-de").value = def.de||"";
-    $("#mob-def-eff").value = def.desc || (def.table ? "(voir fiche wiki)" : "");
-    mobAtkRows = (m.attaques||[]).map(a => ({ nom:a.nom||"", de:a.de||"", desc:a.desc||(a.table?"(voir fiche)":""), table:a.table }));
-    renderMobAtkRows(); previewMob();
-  }
+    const monstre = (window.DB.monstres||[]).find(x => x.id === id);
 
-  function renderMobAtkRows() {
-    $("#mob-atks").innerHTML = mobAtkRows.map((a,i) => `
-      <div class="atk-row" data-i="${i}">
-        <input class="atk-nom" data-i="${i}" placeholder="Nom" value="${esc(a.nom)}"/>
-        <input class="atk-de" data-i="${i}" placeholder="Dé (1D20…)" value="${esc(a.de)}"/>
-        <input class="atk-desc" data-i="${i}" placeholder="Effet" value="${esc(a.desc)}"/>
-        <button type="button" class="atk-del" data-i="${i}">✕</button>
-      </div>`).join("");
-    $$("#mob-atks .atk-del").forEach(b => b.addEventListener("click", () => { mobAtkRows.splice(num(b.dataset.i,0),1); renderMobAtkRows(); }));
-    $$("#mob-atks input").forEach(inp => inp.addEventListener("input", () => {
-      const i = num(inp.dataset.i,0);
-      if (inp.classList.contains("atk-nom")) mobAtkRows[i].nom = inp.value;
-      if (inp.classList.contains("atk-de")) mobAtkRows[i].de = inp.value;
-      if (inp.classList.contains("atk-desc")) mobAtkRows[i].desc = inp.value;
-    }));
+    if (!monstre) return;
+
+    $("#mob-name").value = monstre.nom;
+    $("#mob-level").value = monstre.level || 1;
+    Rules.STATS.forEach(s => $("#mob-"+s.toLowerCase()).value = monstre.stats[s] || 0);
+    $("#mob-passif").value = monstre.passif || "";
+    selectionDeCartes.mobAttaques = (monstre.attaques || [])
+      .map(entree => (typeof entree === "string") ? entree : null).filter(Boolean);
+    selectionDeCartes.mobDefense = (typeof monstre.defense === "string") ? monstre.defense : null;
+    renderTousLesSelecteurs();
+    previewMob();
   }
 
   function readPJ() {
-    const sorts = $$("#pj-sorts input:checked").map(i => i.value);
     return {
       kind: "pj",
       name: $("#pj-name").value.trim() || "Nouveau PJ",
       classeId: $("#pj-classe").value, level: num($("#pj-level").value,1),
       bonus: { CON:num($("#pj-con").value,0), FOR:num($("#pj-for").value,0), VIT:num($("#pj-vit").value,0),
         CTRL:num($("#pj-ctrl").value,0), INT:num($("#pj-int").value,0), VOL:num($("#pj-vol").value,0) },
-      armeId: $("#pj-arme").value || null,
-      loadout: { sorts: sorts, defense: $("#pj-defense").value || null, shell: $("#pj-shell").value || null }
+      armeId: selectionDeCartes.arme || null,
+      loadout: {
+        sorts: selectionDeCartes.sorts.slice(),
+        defense: selectionDeCartes.defense || null,
+        shell: selectionDeCartes.shell || null
+      }
     };
   }
   function renderClasseInfo() {
@@ -965,13 +1222,9 @@
       stats: { CON:num($("#mob-con").value,0), FOR:num($("#mob-for").value,0), VIT:num($("#mob-vit").value,0),
         CTRL:num($("#mob-ctrl").value,0), INT:num($("#mob-int").value,0), VOL:num($("#mob-vol").value,0) },
       passif: $("#mob-passif").value.trim(),
-      attaques: mobAtkRows.filter(a => a.nom.trim()).map(a => {
-        const o = { nom:a.nom.trim(), de:a.de.trim(), desc:a.desc.trim() };
-        if (a.table) o.table = a.table; return o;
-      }),
-      defense: ($("#mob-def-nom").value.trim() || $("#mob-def-eff").value.trim())
-        ? { nom:$("#mob-def-nom").value.trim()||"Défense", de:$("#mob-def-de").value.trim(), desc:$("#mob-def-eff").value.trim() }
-        : null
+      // ids de cartes (data/cartes-monstres.json), comme un PJ équipe ses sorts
+      attaques: selectionDeCartes.mobAttaques.slice(),
+      defense: selectionDeCartes.mobDefense || null
     };
   }
   function previewMob() {
@@ -999,14 +1252,19 @@
     const c = Store.find(id); if (!c) return;
     editId = id;
     $("#modal-title").textContent = "Édition";
+    videSelectionDeCartes();
+
     if (c.kind === "pj") {
       openModal("pj", true);
       $("#pj-name").value = c.name; $("#pj-level").value = c.level||1;
-      $("#pj-classe").value = c.classeId; $("#pj-arme").value = c.armeId||"";
+      $("#pj-classe").value = c.classeId;
       Rules.STATS.forEach(s => $("#pj-"+s.toLowerCase()).value = (c.bonus||{})[s]||0);
-      const lo = c.loadout||{};
-      $("#pj-defense").value = lo.defense||""; $("#pj-shell").value = lo.shell||"";
-      $$("#pj-sorts input").forEach(i => i.checked = (lo.sorts||[]).indexOf(i.value) >= 0);
+      const equipement = c.loadout || {};
+      selectionDeCartes.arme = c.armeId || null;
+      selectionDeCartes.sorts = (equipement.sorts || []).slice();
+      selectionDeCartes.defense = equipement.defense || null;
+      selectionDeCartes.shell = equipement.shell || null;
+      renderTousLesSelecteurs();
       previewPJ();
     } else {
       openModal("mob", true);
@@ -1014,29 +1272,89 @@
       $("#mob-name").value = c.name; $("#mob-level").value = c.level||1;
       Rules.STATS.forEach(s => $("#mob-"+s.toLowerCase()).value = (c.stats||{})[s]||0);
       $("#mob-passif").value = c.passif||"";
-      const def = c.defense||{};
-      $("#mob-def-nom").value = def.nom||""; $("#mob-def-de").value = def.de||""; $("#mob-def-eff").value = def.desc||"";
-      mobAtkRows = (c.attaques||[]).map(a => ({ nom:a.nom||"", de:a.de||"", desc:a.desc||"", table:a.table }));
-      renderMobAtkRows(); previewMob();
+      // seules les cartes (ids) sont ré-éditables ; l'ancien format inline reste en jeu
+      selectionDeCartes.mobAttaques = (c.attaques || []).filter(entree => typeof entree === "string");
+      selectionDeCartes.mobDefense = (typeof c.defense === "string") ? c.defense : null;
+      renderTousLesSelecteurs();
+      previewMob();
     }
   }
 
   /* =================================================================== CARTES */
+  /** Ajoute les actions de la galerie sur une carte : ✏️ éditer et 🗑 supprimer. */
   function withDelete(el, kind, id) {
-    const b = document.createElement("button");
-    b.className = "carte-del"; b.title = "Supprimer cette carte"; b.textContent = "🗑";
-    b.addEventListener("click", ev => { ev.stopPropagation(); deleteCard(kind, id); });
-    el.appendChild(b);
+    const editer = document.createElement("button");
+    editer.className = "carte-edit";
+    editer.title = "Modifier cette carte dans l'Éditeur";
+    editer.textContent = "✏️";
+    editer.addEventListener("click", evenement => {
+      evenement.stopPropagation();
+      ouvrirDansLEditeur(id);
+    });
+    el.appendChild(editer);
+
+    const supprimer = document.createElement("button");
+    supprimer.className = "carte-del";
+    supprimer.title = "Supprimer cette carte";
+    supprimer.textContent = "🗑";
+    supprimer.addEventListener("click", evenement => {
+      evenement.stopPropagation();
+      deleteCard(kind, id);
+    });
+    el.appendChild(supprimer);
     return el;
   }
+
+  /** Bascule sur l'onglet Éditeur avec la carte demandée déjà chargée. */
+  function ouvrirDansLEditeur(identifiant) {
+    if (!window.CardBuilder || !window.CardBuilder.editerCarte) return;
+
+    const onglet = document.querySelector('.tab[data-view="editeur"]');
+
+    if (onglet) onglet.click();
+
+    window.CardBuilder.editerCarte(identifiant);
+  }
+  /** Galerie : deux catalogues séparés — cartes JOUEURS, puis cartes MONSTRES. */
   function renderCartes() {
-    const filter = $("#carte-filter").value, gal = $("#cartes-gallery");
-    gal.innerHTML = "";
-    if (filter === "all" || filter === "arme")
-      (window.DB.armes||[]).forEach(a => gal.appendChild(withDelete(Cards.armeCard(a), "arme", a.id)));
-    (window.DB.sorts||[]).forEach(s => {
-      if (filter === "all" || filter === s.type) gal.appendChild(withDelete(Cards.sortCard(s), "sort", s.id));
-    });
+    const typeFiltre = $("#carte-filter").value;
+    const camp = $("#carte-camp") ? $("#carte-camp").value : "tous";
+    const galerie = $("#cartes-gallery");
+    galerie.innerHTML = "";
+    const montreLesJoueurs = (camp === "tous" || camp === "pj");
+    const montreLesMonstres = (camp === "tous" || camp === "monstre");
+
+    function titreDeSection(texte) {
+      const titre = document.createElement("h2");
+      titre.className = "cartes-section";
+      titre.textContent = texte;
+      galerie.appendChild(titre);
+    }
+
+    if (montreLesJoueurs) {
+      titreDeSection("🧙 Cartes joueurs");
+
+      if (typeFiltre === "all" || typeFiltre === "arme") {
+        catalogueArmes().forEach(arme => galerie.appendChild(withDelete(Cards.armeCard(arme), "arme", arme.id)));
+      }
+
+      (window.DB.sorts || []).forEach(sort => {
+        if (typeFiltre === "all" || typeFiltre === sort.type) {
+          galerie.appendChild(withDelete(Cards.sortCard(sort), "sort", sort.id));
+        }
+      });
+    }
+
+    if (montreLesMonstres) {
+      titreDeSection("👹 Cartes monstres");
+      (window.DB.cartesMonstres || []).forEach(carte => {
+        const type = carte.type || "attaque";
+
+        if (typeFiltre !== "all" && typeFiltre !== type) return;
+
+        galerie.appendChild(withDelete(Cards.mobCard(carte, type), "carte-monstre", carte.id));
+      });
+    }
   }
   function deleteCard(kind, id) {
     if (!confirm("Supprimer définitivement cette carte des données ?\n(l'image éventuelle n'est pas supprimée)")) return;
@@ -1046,15 +1364,24 @@
     })
       .then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))
       .then(() => {
-        const arr = kind === "arme" ? (window.DB.armes||[]) : (window.DB.sorts||[]);
-        const i = arr.findIndex(c => c.id === id);
-        if (i >= 0) arr.splice(i, 1);
+        const catalogues = {
+          "arme": window.DB.armes || [],
+          "sort": window.DB.sorts || [],
+          "carte-monstre": window.DB.cartesMonstres || []
+        };
+        const catalogue = catalogues[kind] || [];
+        const index = catalogue.findIndex(carte => carte.id === id);
+
+        if (index >= 0) catalogue.splice(index, 1);
+
+        remplirListesDeCartes();
         renderCartes();
       })
       .catch(err => alert("Suppression impossible (" + err.message + ").\nLance le serveur (lancer-simulateur.bat / .sh, ou node server.js)."));
   }
   function bindCartes() {
     $("#carte-filter").addEventListener("change", renderCartes);
+    $("#carte-camp").addEventListener("change", renderCartes);
     $("#btn-print").addEventListener("click", () => window.print());
   }
 
@@ -1092,6 +1419,64 @@
     });
   }
 
+  /* =========================================== COMBATS PRÉ-ENREGISTRÉS */
+  function renderCombatsPresets() {
+    const combats = window.DB.combats || [];
+    const liste = $("#combats-list");
+
+    if (!combats.length) {
+      liste.innerHTML = `<div class="empty">Aucun combat pré-enregistré. Ajoutez-en un dans <code>data/combats.js</code>.</div>`;
+      return;
+    }
+
+    liste.innerHTML = combats.map(combat => {
+      const nombreDeJoueurs = (combat.combattants || []).filter(fiche => fiche.kind === "pj").length;
+      const nombreDEnnemis = (combat.combattants || []).length - nombreDeJoueurs;
+      return `<div class="preset-item">
+        <div class="preset-head">
+          <span class="preset-name">${esc(combat.nom)}</span>
+          <span class="lib-meta">${esc(combat.lieu || "")}</span>
+        </div>
+        <div class="preset-meta">difficulté ${combat.difficulte || "—"} · ${nombreDeJoueurs} PJ · ${nombreDEnnemis} ennemi(s)</div>
+        <div class="preset-resume">${esc(combat.resume || "")}</div>
+        <button class="btn primary mini preset-load" data-id="${esc(combat.id)}">⚔️ Charger ce combat</button>
+      </div>`;
+    }).join("");
+  }
+
+  function bindCombatsPresets() {
+    $("#btn-combats").addEventListener("click", () => {
+      renderCombatsPresets();
+      $("#combats-backdrop").classList.add("open");
+    });
+    $$("[data-close-combats]").forEach(bouton =>
+      bouton.addEventListener("click", () => $("#combats-backdrop").classList.remove("open")));
+    $("#combats-backdrop").addEventListener("click", evenement => {
+
+      if (evenement.target.id === "combats-backdrop") $("#combats-backdrop").classList.remove("open");
+    });
+    $("#combats-list").addEventListener("click", evenement => {
+      const cible = evenement.target;
+
+      if (!cible.classList.contains("preset-load")) return;
+
+      const combatEnCours = Store.get().combatants.length > 0;
+
+      if (combatEnCours && !confirm("Charger ce combat remplacera le combat en cours. Continuer ?")) return;
+
+      const combat = Store.loadCombatPreset(cible.dataset.id);
+
+      if (!combat) {
+        alert("Combat introuvable dans data/combats.js.");
+        return;
+      }
+
+      expandedPassifs.clear();
+      $("#combats-backdrop").classList.remove("open");
+      renderCombat();
+    });
+  }
+
   /* =============================================================== EXPORT / IMPORT */
   function download(filename, text) {
     const blob = new Blob([text], { type: "application/json" });
@@ -1125,9 +1510,20 @@
   function init() {
     Store.load();
     initTabs(); fillSelectClasses(); bindAddForms(); bindCombatEvents();
-    bindTurnControls(); bindCartes(); bindLibrary(); bindExportImport(); renderCombat();
+    bindTurnControls(); bindCartes(); bindLibrary(); bindCombatsPresets();
+    bindExportImport(); renderCombat();
   }
 
   // initialisé par js/boot.js après chargement des données JSON
-  window.App = { init: init, render: renderCombat };
+  /** Rafraîchit tout ce qui dépend des catalogues (après édition d'une carte). */
+  function refreshCartes() {
+    remplirListesDeCartes();
+
+    if (window.CardBuilder && window.CardBuilder.remplirListeDesCartes) window.CardBuilder.remplirListeDesCartes();
+
+    renderCartes();
+    renderCombat();
+  }
+
+  window.App = { init: init, render: renderCombat, refreshCartes: refreshCartes };
 })();

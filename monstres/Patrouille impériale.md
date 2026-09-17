@@ -29,7 +29,7 @@ Heaumes dorés, armures trop astiquées pour la nuit. Ils avancent en formation 
 
 ## Lance en parade (FOR)
 
-| DD 1D4 | Attaque     |                          |
+| 1D4 | Attaque     |                          |
 | -------- | ----------- | ------------------------ |
 | 2+       | dégât du dé |                          |
 | 4+       | dégât du dé | +1 [[Bruts\|dégât brut]] |
@@ -38,7 +38,7 @@ Heaumes dorés, armures trop astiquées pour la nuit. Ils avancent en formation 
 
 ## Bouclier doré
 
-| DD 1D4 | Effet                                             |
+| 1D4 | Effet                                             |
 | -------- | ------------------------------------------------- |
 | 4+       | Réduit les dégâts de moitié (esquive du bouclier) |
 

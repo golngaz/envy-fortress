@@ -1,3 +1,7 @@
+---
+type: shell
+cible: soi
+---
 Permet de jouer immédiatement un sort **gratuitement**.
 *Le sort ainsi joué est considéré comme étant le sort de Shell Control, il est donc utilisé en tant qu'**action bonus***.
 
