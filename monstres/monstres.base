@@ -10,6 +10,7 @@ formulas:
   +VOL: (note.VOL/6).floor()
   +CTRL: (note.CTRL/6).floor()
   cases ABS: (1 + note.VIT/3).floor()
+  poids: 30 + 3 * note.CON + note.level * 10
 properties:
   formula.Tours:
     displayName: tours
@@ -39,11 +40,12 @@ views:
       - formula.cases
       - formula.Tours
       - formula.cases ABS
+      - formula.poids
     sort:
       - property: file.name
         direction: ASC
     columnSize:
-      file.name: 129
+      file.name: 234
       note.level: 64
       note.CON: 71
       note.CTRL: 74

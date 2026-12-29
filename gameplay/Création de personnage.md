@@ -47,7 +47,7 @@ En début de campagne, il est probable que les joueurs n'aient pas encore 6 sort
 Ce sort fonctionne comme les autres sorts à équiper, uniquement pendant les [[Safe zones]], avec les mêmes contraintes.
 ### Arme
 
-Les joueurs doivent aussi choisir à l'avance une arme à s'équiper. Il peut effectuer ça dans les [[Safe zones]] et en [[Phases de progression]]. Il peut équiper une arme de son inventaire ou de l'inventaire d'un autre personnage.
+Les joueurs doivent aussi choisir à l'avance une arme à s'équiper. Il peut effectuer ça dans les [[Safe zones]] et en [[Phases de progression]]. Il peut équiper une arme de son inventaire ou de l'inventaire d'un autre personnage, à condition de pouvoir la porter : le poids d'une arme équipée **compte** dans son poids max.
 Il peut choisir d'équiper l'arme de son choix. Certaines armes magiques ou puissantes nécessitent un **Niveau minimum** à posséder pour pouvoir s'en équiper. Les joueurs peuvent choisir de garder une arme pour un futur changement de niveau.
 Il ne peut néanmoins pas changer d'avis pendant un combat. 
 

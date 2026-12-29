@@ -1,0 +1,17 @@
+/* Colore les colonnes de modificateur (+CON, +CTRL, +FOR, +INT, +VIT, +VOL)
+   dans toutes les bases : toute formule dont le nom commence par "+".
+   Pour changer de couleur, modifier --modif-rgb ; pour l'intensité, les pourcentages. */
+body {
+  --modif-rgb: 214, 93, 14; /* orange du thème gruvbox */
+}
+
+/* Cellules */
+.bases-view .bases-td[data-property^="formula.+"] {
+  background-color: rgba(var(--modif-rgb), 0.18);
+}
+
+/* En-têtes (fond opaque, car ils restent fixes au défilement) */
+.bases-view .bases-thead .bases-td[data-property^="formula.+"] {
+  --bases-table-header-background: color-mix(in srgb, rgb(var(--modif-rgb)) 32%, var(--background-primary));
+  --bases-table-header-background-hover: color-mix(in srgb, rgb(var(--modif-rgb)) 45%, var(--background-primary));
+}

@@ -1,9 +1,9 @@
 ---
-CON: 0
+CON: 5
 CTRL: 0
 FOR: 10
 INT: 0
-VIT: 0
+VIT: 1
 VOL: 2
 level: 3
 ---

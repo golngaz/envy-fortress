@@ -1,5 +1,9 @@
 {
   "cssTheme": "Obsidian gruvbox",
   "accentColor": "#9d4c15",
-  "theme": "system"
+  "theme": "system",
+  "showRibbon": true,
+  "enabledCssSnippets": [
+    "modificateurs"
+  ]
 }

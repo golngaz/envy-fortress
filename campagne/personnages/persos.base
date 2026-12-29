@@ -33,16 +33,16 @@ views:
       - level
       - classe
       - formula.CON
-      - formula.+CON
       - formula.CTRL
-      - formula.+CTRL
       - formula.FOR
-      - formula.+FOR
       - formula.INT
-      - formula.+INT
       - formula.VIT
-      - formula.+VIT
       - formula.VOL
+      - formula.+CON
+      - formula.+CTRL
+      - formula.+FOR
+      - formula.+INT
+      - formula.+VIT
       - formula.+VOL
       - formula.PV
       - formula.cases
