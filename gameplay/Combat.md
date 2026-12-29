@@ -139,7 +139,7 @@ voir [[Arrondis]]
 
 chaque ligne remplace la précédente sur **la même colonne**. Si la case est vide, elle **applique** la ligne précédente sur la même colonne
 
-> [!example]
+> [!example] Exemple
 > 
 > 
 > | 1D20 | Effet              | Effet 2      | Effet 3     |
@@ -153,6 +153,12 @@ chaque ligne remplace la précédente sur **la même colonne**. Si la case est v
 > * Si le personnage fait 20, les dégâts sont annulés et il se soigne de 5, sans appliquer de brûlure
 > * Sur un 9, le joueur bloque le nombre et applique 1 brûlure à l’attaquant
 > * Sur un 1, le joueur ne bloque rien et n’applique aucun effet
+
+> [!warning]
+> ![[Bruts]]
+
+> [!example] Exemple
+> une attaque fait 4 dégâts + 1 dégât brut. La défense bloque 3 : on perd 1 + 1 = 2 PV. Si elle bloque tout, on perd quand même 1 PV. Si on esquive l'attaque, on ne perd rien.*
 
 ### Ennemis
 

@@ -57,5 +57,15 @@
     "de": "1D4",
     "image": "",
     "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D4</th><th>Dégât</th><th>Effet</th><th>JdS</th></tr></thead>\n  <tbody>\n    <tr><td>1+</td><td>Dégâts du dé</td><td>Inflige une brûlure 🔥</td><td>CON</td></tr>\n  </tbody>\n</table>"
+  },
+  {
+    "id": "griffure",
+    "nom": "Griffure",
+    "type": "attaque",
+    "camp": "monstre",
+    "de": "1d4",
+    "desc": "griffe le pj",
+    "image": "image.psd(2).png",
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th></th><th>Attaque</th><th></th></tr></thead>\n  <tbody>\n    <tr><td>2+</td><td>Dégat du dé</td><td></td></tr>\n    <tr><td>4</td><td>Dégat du dé</td><td>+1 [[Bruts|Dégât brut]]</td></tr>\n  </tbody>\n</table>"
   }
 ]

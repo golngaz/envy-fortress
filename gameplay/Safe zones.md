@@ -8,6 +8,8 @@ S'il le décident, ils peuvent, dans le désordre
 
 Ils **regagnent tous leurs `PV`** (même les personnages en *phase de progression*\*) et remettent leurs points de [[Shell Control]] à 0.
 
+Ils **rechargent aussi toutes leurs charges**. Certaines cartes ont un nombre de charges, indiqué dans leur propriété `charge` : soit un nombre fixe, soit `niveau`, c'est-à-dire autant de charges que le niveau du personnage (2 charges au niveau 2). Chaque utilisation de la carte, en combat ou hors combat, dépense 1 charge. À 0 charge, elle n'est plus utilisable jusqu'à la prochaine Safe zone.
+
 C'est aussi ici qu'ils peuvent distribuer leurs statistiques gagnées via les gains de niveaux, et ainsi, décider de .
 
 ## Changer de sorts

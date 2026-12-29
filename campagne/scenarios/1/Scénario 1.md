@@ -1,8 +1,8 @@
 
 > [!danger] Note MJ — un départ scripté
-> Le début du premier scénario est volontairement **dirigiste**. S'ils meurent de quelque chose, ils ne peuvent plus rien fait jusqu'à ce que le joueur près du monolithe central n'ait été touché par un jour.
+> Le début du premier scénario est volontairement **dirigiste**. S'ils meurent de quelque chose, ils ne peuvent plus rien faire jusqu'à ce que le joueur près du monolithe central n'ait été touché par un joueur.
 >
-> Ils acquièrent leur classe **dans la fiction**, en trouvant une [[Amulette noire|amulette noire]] sur des squelettes d'une ancienne bataille.
+> Les personnages commencent sans classe. Ils l'obtiennent pendant la partie, en trouvant une [[Amulette noire|amulette noire]] sur les squelettes d'une ancienne bataille.
 
 # Introduction — l'éveil dispersé
 
@@ -15,7 +15,7 @@ Les joueurs n'apparaissent pas ensemble. Chacun reprend conscience **seul**, à 
 
 # Trouver son amulette (le choix de classe)
 
-Il n'y a plus de voix pour leur attribuer une classe. À la place, la plaine est **jonchée de squelettes** : les soldats de [[L'assaut de la Couronne|l'assaut d'Hector]], morts ici en l'an 1058, que rien ne fait pourrir sur la Couronne. Chacun serre encore une **[[Amulette noire|amulette noire]]**.
+La plaine est **jonchée de squelettes** : les soldats de [[L'assaut de la Couronne|l'assaut d'Hector]], morts ici en l'an 1058, que rien ne fait pourrir sur la Couronne. Chacun serre encore une **[[Amulette noire|amulette noire]]**.
 
 > [!tip] Narration — un squelette dans l'herbe
 > Quelque chose accroche votre pied. En écartant les hautes herbes, vous découvrez des ossements blanchis, à demi enfoncés dans la terre figée — un casque cabossé, une cage thoracique brisée. Entre les doigts crispés du mort luit un petit objet d'un noir profond, froid : une pierre taillée, à peine plus grosse qu'une pièce.
@@ -23,7 +23,7 @@ Il n'y a plus de voix pour leur attribuer une classe. À la place, la plaine est
 Chaque joueur doit trouver **son** squelette et **son** amulette. Au contact, l'amulette se fond en lui : elle **disparaît**, et il **devient** une classe. Au même instant, le monolithe le *reconnaît* — il pourra désormais en franchir le seuil.
 
 > [!info] Repli : le monolithe en crée à la volée (MJ)
-> On script beaucoup pour que chacun trouve un squelette. Mais si un joueur n'en croise aucun (ou fonce droit au monolithe sans fouiller), **toucher le monolithe** suffit : la pierre **engendre une amulette noire** rien que pour lui, qui se lie aussitôt de la même façon. Personne ne reste sans classe.
+> On script beaucoup pour que chacun trouve un squelette. Mais si un joueur n'en croise aucun (ou fonce droit au monolithe sans fouiller), **toucher le monolithe** suffit : la pierre **engendre une amulette noire** rien que pour lui, qui se lie aussitôt de la même façon. Personne ne reste sans classe. Ca peut être le [[monstres/Le bouffon|Le bouffon]] qui d'un bras sortant du monolithe enfonce de force le fragment dans le cou des récalcitrants
 
 > [!abstract] La sensation de l'éveil — selon la classe (à lire au joueur)
 > Au moment où l'amulette se fond en eux, décris **brièvement** ce qu'ils ressentent. Reste vague, évocateur — **ne casse pas le quatrième mur**, ne nomme jamais la « classe » à voix haute.
@@ -47,7 +47,7 @@ S'ils traînent, **il fait de plus en plus chaud** : le soleil rougit et enfle e
 
 ## Suicide
 
-Si un joueur meurt ou se suicide, il réapparaît immédiatement — vers le nord, **près du combat** en cours.
+Si un joueur meurt ou se suicide, il réapparait dans la cage du géant si elle n'est pas cassé, dans le noir si le géant n'est pas sortit du monolithe et une mort violente lorsqu'il frappe avec la cage la première fois.
 
 # S'avancer vers le monolithe
 
@@ -87,12 +87,12 @@ Une fois le géant vaincu et **figé**, sa carcasse de pierre redevenue monolith
 > [!tip] Narration (si inspection)
 > En contournant la masse pétrifiée, vous remarquez deux excroissances incongrues qui dépassent d'une fissure : deux longues **oreilles** blanches, frémissantes, parfaitement déplacées sur ce bloc de pierre.
 
-Un [[Jet de puissance (FOR)]] pour **tirer dessus** déclenche la rencontre :
+Un [[Jet de puissance (FOR)]] pour **tirer dessus** ou la **démolir** déclenche la rencontre :
 
 1. [[campagne/combats/plaine/Gardiens du monolithe (combat)|Gardiens du monolithe]]
 
 > [!info] Optionnel (MJ)
-> C'est un **bonus**, pas un passage obligé. Les groupes qui filent vers la porte dorée ne le verront jamais — et c'est très bien.
+> C'est un **bonus**, pas un passage obligé. Les groupes qui filent vers la porte dorée ne le verront jamais.
 
 # Porte dorée
 

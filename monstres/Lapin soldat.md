@@ -15,11 +15,12 @@ level: 1
 
 # Attaques
 
+## Griffure
 
 | 1D4 | Attaque     |                          |
-| -------- | ----------- | ------------------------ |
-| 2+       | dégât du dé |                          |
-| 4        | dégât du dé | +1 [[Bruts\|Dégât brut]] |
+| --- | ----------- | ------------------------ |
+| 2+  | dégât du dé |                          |
+| 4   | dégât du dé | +1 [[Bruts\|Dégât brut]] |
 
 # Défense
 

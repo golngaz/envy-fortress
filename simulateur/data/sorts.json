@@ -80,13 +80,13 @@
     "type": "soin",
     "niveau": 1,
     "pa": "—",
-    "de": "1D10",
+    "de": "2D4",
     "image": "",
-    "desc": "Soin polyvalent. En combat : soigne du montant du dé (2+). Hors combat : soigne l'équipe selon le DD (utilisable une seule fois entre deux Safe zones).",
+    "desc": "Soin utilisable en combat comme hors combat. Soigne un personnage du montant du dé.",
     "notes": [
-      "Hors combat : utilisable une seule fois entre deux Safe zones."
+      "Charges : autant que le niveau du personnage, rechargées en Safe zone."
     ],
-    "html": "<table class=\"carte-table\">\n  <thead><tr><th>1D10</th><th>En combat</th><th>Hors combat</th></tr></thead>\n  <tbody>\n    <tr><td>2+</td><td>Soigne du montant du dé</td><td>Soigne l'équipe — si aucun membre mis à terre au dernier combat.</td></tr>\n    <tr><td>5+</td><td>—</td><td>Soigne l'équipe — un mort ou moins au dernier combat.</td></tr>\n    <tr><td>8+</td><td>—</td><td>Soigne l'équipe (sans condition).</td></tr>\n  </tbody>\n</table>"
+    "html": "<table class=\"carte-table\">\n  <thead><tr><th>2D4</th><th>Soin</th><th>Condition</th></tr></thead>\n  <tbody>\n    <tr><td>2+</td><td>Soigne un personnage du montant</td><td>—</td></tr>\n    <tr><td>8</td><td>Soigne toute l'équipe de 8</td><td>Personne à terre durant le combat</td></tr>\n  </tbody>\n</table>"
   },
   {
     "id": "surcharge-mage",
@@ -125,9 +125,8 @@
     "nom": "Organisation stratégique",
     "type": "utilitaire",
     "niveau": 1,
-    "image": "",
     "pa": "1",
-    "desc": "Applique un jeton Menacé ❗ (Permanent) au personnage de son choix."
+    "desc": "Applique un jeton Menacé ❗ (2) au personnage de son choix."
   },
   {
     "id": "sous-pression",

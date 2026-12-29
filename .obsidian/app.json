@@ -7,5 +7,8 @@
     "landscape": false,
     "margin": "2",
     "downscalePercent": 100
-  }
+  },
+  "defaultViewMode": "source",
+  "livePreview": true,
+  "showLineNumber": true
 }

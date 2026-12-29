@@ -101,6 +101,9 @@ et monstres les portent dans le frontmatter YAML. Le **modificateur** d'une stat
   adverse** : `ennemi` → l'ennemi résout sa défense **même si le sort ne fait aucun
   dégât** ; `ennemis` (AOE) et toutes les autres valeurs → **aucune défense** ;
   `au choix` → selon la cible désignée au moment du lancer. Cf. `gameplay/Combat.md`.
+- Cartes à charges **uniquement** : `charge` = nombre d'utilisations entre deux Safe zones,
+  soit un nombre, soit `niveau` (= niveau du personnage). Ne pas répéter les charges dans
+  le texte de la carte. Cf. `gameplay/Safe zones.md`.
 - Altérations : `Négatif` (bool), `max` (nb de jetons cumulables).
 - Combats : `difficulty`.
 
